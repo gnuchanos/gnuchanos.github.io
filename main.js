@@ -32,7 +32,6 @@ const defaultGnuchanos = {
   },
   launcher: {
     items: [
-      { id: "pulse", label: "PulseAudio", hint: "ALT+P" },
       { id: "music", label: "Music Player", hint: "ALT+M" },
       { id: "library", label: "Game Library", hint: "ALT+G" },
       { id: "wall", label: "Wallpaper Manager", hint: "ALT+W" },
@@ -52,7 +51,6 @@ let launcherSelected = 0;
 let launcherOpen = false;
 
 const LAUNCHER_I18N_MAP = {
-  pulse: "sh_pulse",
   music: "sh_music",
   library: "sh_library",
   wall: "sh_wall",

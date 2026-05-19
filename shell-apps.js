@@ -531,7 +531,6 @@
 
   const backdrop = document.getElementById("shell-backdrop");
   const modalIds = [
-    "modal-pulse",
     "modal-music",
     "modal-wall",
     "modal-editor",
@@ -644,7 +643,6 @@
   }
 
   const appToModal = {
-    pulse: "modal-pulse",
     music: "modal-music",
     wall: "modal-wall",
     editor: "modal-editor",
@@ -696,7 +694,6 @@
       if (e.shiftKey) return;
 
       const map = {
-        KeyP: "pulse",
         KeyM: "music",
         KeyG: "library",
         KeyW: "wall",
@@ -720,24 +717,6 @@
       if (!row) return;
       const id = row.getAttribute("data-app");
       if (id) window.__gnuchanosOpenApp(id);
-    });
-  }
-
-  const volBtn = document.getElementById("vol-btn");
-  if (volBtn) volBtn.addEventListener("click", () => window.__gnuchanosOpenApp("pulse"));
-
-  const LS_VOL = "gnuchanos_pulse_vol";
-  const pulseSlider = document.getElementById("pulse-slider");
-  const pulsePct = document.getElementById("pulse-pct");
-  if (pulseSlider && pulsePct) {
-    const saved = localStorage.getItem(LS_VOL);
-    if (saved != null) {
-      pulseSlider.value = saved;
-      pulsePct.textContent = saved;
-    }
-    pulseSlider.addEventListener("input", () => {
-      pulsePct.textContent = pulseSlider.value;
-      localStorage.setItem(LS_VOL, pulseSlider.value);
     });
   }
 

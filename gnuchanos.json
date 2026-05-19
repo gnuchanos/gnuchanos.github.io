@@ -22,11 +22,6 @@
   "launcher": {
     "items": [
       {
-        "id": "pulse",
-        "label": "PulseAudio",
-        "hint": "ALT+P"
-      },
-      {
         "id": "music",
         "label": "Music Player",
         "hint": "ALT+M"

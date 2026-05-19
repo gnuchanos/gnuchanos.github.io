@@ -29,15 +29,6 @@
       <div class="bar__center" id="bar-center">| Gnu-Linux My Life |</div>
       <div class="bar__cluster bar__cluster--end">
         <div class="bar-audio-lang mono">
-          <button
-            type="button"
-            class="vol vol--btn"
-            id="vol-btn"
-            data-i18n-title="vol_title"
-            title="Ses (PulseAudio)"
-          >
-            🔊
-          </button>
           <label class="sr-only" for="lang-select" data-i18n="lang_label">Dil</label>
           <select id="lang-select" class="lang-select" dir="ltr" aria-label="" data-i18n-aria="lang_label"></select>
         </div>
@@ -52,7 +43,6 @@
       <aside id="shortcuts-panel" class="shortcuts glass" data-i18n-aria="shortcuts_aria" aria-label="Kısayollar (masaüstü referansı)">
         <p class="shortcuts__hint mono" data-i18n="shortcuts_hint">CLOSE OR OPEN PRESS `</p>
         <ul class="shortcuts__list mono" id="shortcuts-list">
-          <li data-app="pulse"><button type="button" class="shortcut-btn">PulseAudio</button> <kbd>ALT</kbd>+<kbd>P</kbd></li>
           <li data-app="music"><button type="button" class="shortcut-btn">Music Player</button> <kbd>ALT</kbd>+<kbd>M</kbd></li>
           <li data-app="library"><button type="button" class="shortcut-btn">Game Library</button> <kbd>ALT</kbd>+<kbd>G</kbd></li>
           <li data-app="wall"><button type="button" class="shortcut-btn">Wallpaper Manager</button> <kbd>ALT</kbd>+<kbd>W</kbd></li>
@@ -112,19 +102,6 @@
     </footer>
 
     <div id="shell-backdrop" class="shell-backdrop is-hidden" aria-hidden="true"></div>
-
-    <div id="modal-pulse" class="shell-modal glass is-hidden" role="dialog" aria-labelledby="modal-pulse-title" aria-hidden="true">
-      <header class="shell-modal__head">
-        <h2 class="shell-modal__title mono" id="modal-pulse-title" data-i18n="mp_title">PulseAudio</h2>
-        <button type="button" class="shell-modal__close" data-close-modal data-i18n-aria="modal_close" aria-label="Kapat">×</button>
-      </header>
-      <p class="shell-muted mono" data-i18n="mp_note">Tarayıcı oturumu: bip ve alarm sesleri. YouTube sesi iframe içinde ayrı.</p>
-      <label class="shell-field mono"><span data-i18n="mp_vol">Ana ses</span> <span id="pulse-pct">100</span>%</label>
-      <input type="range" id="pulse-slider" min="0" max="100" value="100" />
-      <div class="shell-row">
-        <button type="button" class="shell-btn mono" id="pulse-mute" data-i18n="mp_mute">Sessiz</button>
-      </div>
-    </div>
 
     <div id="modal-music" class="shell-modal glass is-hidden" role="dialog" aria-labelledby="modal-music-title" aria-hidden="true">
       <header class="shell-modal__head">

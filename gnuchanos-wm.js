@@ -62,7 +62,6 @@
 
   const APP_TITLES = {
     welcome: "Hoş geldiniz",
-    pulse: "PulseAudio",
     music: "Music Player",
     wall: "Wallpaper Manager",
     editor: "Text Editor",
@@ -75,7 +74,6 @@
   /** Pencere başlığı: i18n anahtarı (yoksa APP_TITLES) */
   const APP_TITLE_I18N_KEY = {
     welcome: "win_welcome",
-    pulse: "mp_title",
     music: "mm_title",
     wall: "mw_title",
     editor: "me_title",
@@ -137,7 +135,6 @@
   /** Başlangıç genişliği = masaüstü × oran, üst sınır ile (geniş ekranda dev pencere yok) */
   const APP_WIDTH_FRAC = {
     welcome: 0.44,
-    pulse: 0.38,
     music: 0.52,
     wall: 0.72,
     editor: 0.48,
@@ -149,7 +146,6 @@
 
   const APP_WIDTH_MAX = {
     welcome: 480,
-    pulse: 340,
     music: 500,
     wall: 680,
     editor: 480,
@@ -159,7 +155,6 @@
     library: 1400,
   };
 
-  const LS_VOL = "gnuchanos_pulse_vol";
   const LS_EDITOR = "gnuchanos_editor";
 
   const WALL_STACK_SVG =
@@ -297,17 +292,15 @@
         const dr = desktop.getBoundingClientRect();
         let x = ev.clientX - dr.left - offX;
         let y = ev.clientY - dr.top - offY;
-        const maxX = dr.width - win.offsetWidth;
-        const maxY = dr.height - win.offsetHeight;
-        x = Math.max(0, Math.min(maxX, x));
-        y = Math.max(0, Math.min(maxY, y));
         win.style.left = `${x}px`;
         win.style.top = `${y}px`;
+        focusWin(win);  // Update z-index while dragging
       }
 
       function up() {
         document.removeEventListener("mousemove", move);
         document.removeEventListener("mouseup", up);
+        saveWindowState(win);
       }
 
       document.addEventListener("mousemove", move);
@@ -334,16 +327,13 @@
       const left = win.offsetLeft;
 
       function move(ev) {
-        const dr = desktop.getBoundingClientRect();
         let w = startW + (ev.clientX - startX);
         let h = startH + (ev.clientY - startY);
         w = Math.max(MIN_W, w);
         h = Math.max(MIN_H, h);
-        const maxW = dr.width - left;
-        const top = win.offsetTop;
-        const maxH = dr.height - top;
-        win.style.width = `${Math.min(w, maxW)}px`;
-        win.style.height = `${Math.min(h, maxH)}px`;
+        win.style.width = `${w}px`;
+        win.style.height = `${h}px`;
+        focusWin(win);  // Update z-index while resizing
       }
 
       function up() {
@@ -351,11 +341,52 @@
         document.removeEventListener("mouseup", up);
         applyWinMaxFromDesktop(win);
         win.classList.add("gchu-window--fixed-h");
+        saveWindowState(win);
       }
 
       document.addEventListener("mousemove", move);
       document.addEventListener("mouseup", up);
     });
+  }
+
+  /**
+   * Save window position and size to localStorage
+   * Format: gchuWinState_<appId> = {left, top, width, height}
+   */
+  function saveWindowState(win) {
+    const appId = win.dataset.gchuAppId;
+    if (!appId) return;
+    try {
+      const state = {
+        left: Math.round(win.offsetLeft),
+        top: Math.round(win.offsetTop),
+        width: Math.round(win.offsetWidth),
+        height: Math.round(win.offsetHeight),
+      };
+      localStorage.setItem(`gchuWinState_${appId}`, JSON.stringify(state));
+    } catch (err) {
+      // Silently fail if localStorage unavailable
+    }
+  }
+
+  /**
+   * Restore window position and size from localStorage
+   */
+  function restoreWindowState(win) {
+    const appId = win.dataset.gchuAppId;
+    if (!appId) return;
+    try {
+      const stored = localStorage.getItem(`gchuWinState_${appId}`);
+      if (stored) {
+        const state = JSON.parse(stored);
+        if (state.left !== undefined) win.style.left = `${state.left}px`;
+        if (state.top !== undefined) win.style.top = `${state.top}px`;
+        if (state.width !== undefined) win.style.width = `${state.width}px`;
+        if (state.height !== undefined) win.style.height = `${state.height}px`;
+      }
+    } catch (err) {
+      // Silently fail if parsing fails
+    }
   }
 
   function attachWindowControls(win) {
@@ -415,14 +446,22 @@
     win.style.setProperty("--gchu-win-max", `${winMax}px`);
   }
 
-  /** Music Player: masaüstüne göre dikey kart — ~%35 genişlik, ~%75 yükseklik, ortalı */
+  /** Music Player: sabit varsayılan boyutları olan dikey kart */
   const MUSIC_W_FRAC = 0.35;
   const MUSIC_H_FRAC = 0.75;
+  const MUSIC_W_DEFAULT = 936;
+  const MUSIC_H_DEFAULT = 700;
 
   function layoutMusicWindow(win) {
     const dr = desktop.getBoundingClientRect();
-    const w = Math.max(MIN_W, Math.min(Math.round(dr.width * MUSIC_W_FRAC), dr.width - 6));
-    const h = Math.max(MIN_H, Math.min(Math.round(dr.height * MUSIC_H_FRAC), dr.height - 8));
+    const w = Math.min(
+      Math.max(MUSIC_W_DEFAULT, Math.round(dr.width * MUSIC_W_FRAC)),
+      dr.width - 6,
+    );
+    const h = Math.min(
+      Math.max(MUSIC_H_DEFAULT, Math.round(dr.height * MUSIC_H_FRAC)),
+      dr.height - 8,
+    );
     win.style.width = `${w}px`;
     win.style.height = `${h}px`;
     win.style.left = `${Math.max(0, Math.round((dr.width - w) / 2))}px`;
@@ -530,11 +569,7 @@
       const r = win._gchuRestoreGeom;
       win.classList.remove("gchu-window--max");
       delete win._gchuRestoreGeom;
-      if (win.dataset.gchuMusicLayout === "1") layoutMusicWindow(win);
-      else if (win.dataset.gchuAlarmLayout === "1") layoutAlarmWindow(win);
-      else if (win.dataset.gchuLibraryLayout === "1") layoutLibraryWindow(win);
-      else if (win.dataset.gchuGameplayLayout === "1") layoutGamePlayWindow(win);
-      else if (r) {
+      if (r) {
         win.style.left = r.left;
         win.style.top = r.top;
         win.style.width = r.width;
@@ -542,7 +577,11 @@
         else win.style.height = "";
         if (r.fixedH) win.classList.add("gchu-window--fixed-h");
         else win.classList.remove("gchu-window--fixed-h");
-      } else {
+      } else if (win.dataset.gchuMusicLayout === "1") layoutMusicWindow(win);
+      else if (win.dataset.gchuAlarmLayout === "1") layoutAlarmWindow(win);
+      else if (win.dataset.gchuLibraryLayout === "1") layoutLibraryWindow(win);
+      else if (win.dataset.gchuGameplayLayout === "1") layoutGamePlayWindow(win);
+      else {
         clampWinToDesktop(win);
       }
       applyWinMaxFromDesktop(win);
@@ -553,39 +592,16 @@
       left: `${Math.round(win.offsetLeft)}px`,
       top: `${Math.round(win.offsetTop)}px`,
       width: `${Math.round(Math.max(MIN_W, win.offsetWidth))}px`,
+      height: `${Math.round(Math.max(MIN_H, win.offsetHeight))}px`,
       fixedH: win.classList.contains("gchu-window--fixed-h"),
     };
-    const autoH =
-      !win.classList.contains("gchu-window--fixed-h") &&
-      (!win.style.height || win.style.height === "auto");
-    win._gchuRestoreGeom.height = autoH ? null : `${Math.round(Math.max(MIN_H, win.offsetHeight))}px`;
     applyMaximizedGeometry(win);
     syncMaxButton(win);
   }
 
   function clampWinToDesktop(win) {
-    if (win.classList.contains("gchu-window--max")) return;
-    if (!desktop.contains(win)) return;
-    const dr = desktop.getBoundingClientRect();
-    let left = win.offsetLeft;
-    let top = win.offsetTop;
-    let w = Math.max(MIN_W, win.offsetWidth);
-    let h = Math.max(MIN_H, win.offsetHeight);
-    w = Math.min(w, dr.width);
-    h = Math.min(h, dr.height);
-    if (left + w > dr.width) left = Math.max(0, dr.width - w);
-    if (top + h > dr.height) top = Math.max(0, dr.height - h);
-    if (left < 0) left = 0;
-    if (top < 0) top = 0;
-    w = Math.min(w, dr.width - left);
-    h = Math.min(h, dr.height - top);
-    win.style.left = `${Math.round(left)}px`;
-    win.style.top = `${Math.round(top)}px`;
-    win.style.width = `${Math.round(Math.max(MIN_W, w))}px`;
-    const hs = win.style.height;
-    if (hs && hs !== "auto") {
-      win.style.height = `${Math.round(Math.max(MIN_H, h))}px`;
-    }
+    // No clamping - windows can move/resize freely beyond screen boundaries
+    // This function is kept for compatibility but does nothing
   }
 
   function ytEmbedFromLine(line) {
@@ -643,40 +659,6 @@
           frameRoot.innerHTML =
             `<article class="gchu-welcome-body mono"><p class="shell-muted">${errMsg}</p></article>`;
         });
-      return;
-    }
-
-    if (appId === "pulse") {
-      frameRoot.innerHTML =
-        '<p class="shell-muted gchu-p-note"></p>' +
-        '<label class="shell-field mono"><span class="gchu-p-vlab"></span> <span class="gchu-p-pct">100</span>%</label>' +
-        '<input type="range" min="0" max="100" value="100" class="gchu-p-range" />';
-      const range = frameRoot.querySelector(".gchu-p-range");
-      const pct = frameRoot.querySelector(".gchu-p-pct");
-      function pulseT(key, fb) {
-        if (typeof window.__gnuchanosT === "function") {
-          const s = window.__gnuchanosT(key);
-          if (s != null && s !== "") return s;
-        }
-        return fb;
-      }
-      function applyPulseLocale() {
-        const noteEl = frameRoot.querySelector(".gchu-p-note");
-        if (noteEl) noteEl.textContent = pulseT("pulse_win_note", "Browser session: volume slider.");
-        const vlab = frameRoot.querySelector(".gchu-p-vlab");
-        if (vlab) vlab.textContent = pulseT("mp_vol", "Master volume");
-      }
-      applyPulseLocale();
-      frameRoot._gchuPulseRefreshLocale = applyPulseLocale;
-      const saved = localStorage.getItem(LS_VOL);
-      if (saved != null && range && pct) {
-        range.value = saved;
-        pct.textContent = saved;
-      }
-      range?.addEventListener("input", () => {
-        if (pct) pct.textContent = range.value;
-        localStorage.setItem(LS_VOL, range.value);
-      });
       return;
     }
 
@@ -1267,9 +1249,10 @@
     window.setTimeout(endSpawnApp, 320);
     attachWindowControls(win);
     wireApp(appId, frameRoot, win);
+    restoreWindowState(win);  // Restore size/position from localStorage
     focusWin(win);
     if (appId === "music" || appId === "alarm" || appId === "library") applyWinMaxFromDesktop(win);
-    else clampWinToDesktop(win);
+    // No clamping - windows are free to move anywhere
   };
 
   let resizeDebounce = 0;
