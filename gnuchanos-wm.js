@@ -488,6 +488,21 @@
     applyWinMaxFromDesktop(win);
   }
 
+  const WELCOME_W_FRAC = 0.52;
+  const WELCOME_H_FRAC = 0.58;
+  const WELCOME_H_DEFAULT = 420;
+
+  function layoutWelcomeWindow(win) {
+    const dr = desktop.getBoundingClientRect();
+    const w = Math.max(MIN_W, Math.min(Math.round(dr.width * WELCOME_W_FRAC), dr.width - 6));
+    const h = Math.max(WELCOME_H_DEFAULT, Math.min(Math.round(dr.height * WELCOME_H_FRAC), dr.height - 8));
+    win.style.width = `${w}px`;
+    win.style.height = `${h}px`;
+    win.style.left = `${Math.max(0, Math.round((dr.width - w) / 2))}px`;
+    win.style.top = `${Math.max(0, Math.round((dr.height - h) / 2))}px`;
+    applyWinMaxFromDesktop(win);
+  }
+
   /** Game Library — geniş pencere (Steam hissi) */
   const LIB_W_FRAC = 0.88;
   const LIB_H_FRAC = 0.9;
@@ -1256,6 +1271,10 @@
       win.dataset.gchuAlarmLayout = "1";
       win.classList.add("gchu-window--alarm", "gchu-window--fixed-h");
       layoutAlarmWindow(win);
+    } else if (appId === "welcome") {
+      win.dataset.gchuWelcomeLayout = "1";
+      win.classList.add("gchu-window--welcome", "gchu-window--fixed-h");
+      layoutWelcomeWindow(win);
     } else if (appId === "library") {
       win.dataset.gchuLibraryLayout = "1";
       win.classList.add("gchu-window--library", "gchu-window--fixed-h");
@@ -1279,7 +1298,7 @@
     wireApp(appId, frameRoot, win);
     restoreWindowState(win);  // Restore size/position from localStorage
     focusWin(win);
-    if (appId === "music" || appId === "alarm" || appId === "library") applyWinMaxFromDesktop(win);
+    if (appId === "music" || appId === "alarm" || appId === "library" || appId === "welcome") applyWinMaxFromDesktop(win);
     // No clamping - windows are free to move anywhere
   };
 
@@ -1295,6 +1314,7 @@
         }
         if (win.dataset.gchuMusicLayout === "1") layoutMusicWindow(win);
         else if (win.dataset.gchuAlarmLayout === "1") layoutAlarmWindow(win);
+        else if (win.dataset.gchuWelcomeLayout === "1") layoutWelcomeWindow(win);
         else if (win.dataset.gchuLibraryLayout === "1") layoutLibraryWindow(win);
         else if (win.dataset.gchuGameplayLayout === "1") layoutGamePlayWindow(win);
         else clampWinToDesktop(win);
@@ -1343,6 +1363,7 @@
     return iframe;
   };
 
+  window.__gnuchanosSpawnAppWindow("library");
   window.__gnuchanosSpawnAppWindow("welcome");
   refreshAppWindowTitles();
   if (!desktop.dataset.gchuActiveWs) desktop.dataset.gchuActiveWs = "1";
