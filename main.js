@@ -39,6 +39,7 @@ const defaultGnuchanos = {
       { id: "calc", label: "Calculator", hint: "ALT+C" },
       { id: "alarm", label: "Alarm", hint: "ALT+A" },
       { id: "timer", label: "TIMER", hint: "ALT+SHIFT+T" },
+      { id: "books", label: "Book Reader", hint: "ALT+B" },
     ],
   },
 };
@@ -58,6 +59,7 @@ const LAUNCHER_I18N_MAP = {
   calc: "sh_calc",
   alarm: "sh_alarm",
   timer: "sh_timer",
+  books: "sh_books",
 };
 
 function launcherItemDisplayLabel(item) {
@@ -68,7 +70,7 @@ function launcherItemDisplayLabel(item) {
 
 function formatClock(d) {
   const loc =
-    typeof window.__gnuchanosClockLocale === "function" ? window.__gnuchanosClockLocale() : "tr-TR";
+    typeof window.__gnuchanosClockLocale === "function" ? window.__gnuchanosClockLocale() : "en-GB";
   const weekday = d.toLocaleDateString(loc, { weekday: "long" });
   const month = d.toLocaleDateString(loc, { month: "long" });
   const day = d.getDate();

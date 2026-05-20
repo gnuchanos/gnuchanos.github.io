@@ -1,0 +1,213 @@
+{
+  "version": 1,
+  "books": [
+    {
+      "id": "algo101",
+      "titleKey": "book_algo_title",
+      "authorKey": "book_algo_author",
+      "descriptionKey": "book_algo_desc",
+      "chapters": [
+        {
+          "number": 1,
+          "titleKey": "book_algo_ch1_title",
+          "sections": [
+            {
+              "titleKey": "book_algo_ch1_sec1_title",
+              "contentKey": "book_algo_ch1_sec1_content"
+            },
+            {
+              "titleKey": "book_algo_ch1_sec2_title",
+              "contentKey": "book_algo_ch1_sec2_content"
+            }
+          ]
+        },
+        {
+          "number": 2,
+          "titleKey": "book_algo_ch2_title",
+          "sections": [
+            {
+              "titleKey": "book_algo_ch2_sec1_title",
+              "contentKey": "book_algo_ch2_sec1_content"
+            },
+            {
+              "titleKey": "book_algo_ch2_sec2_title",
+              "contentKey": "book_algo_ch2_sec2_content"
+            }
+          ]
+        },
+        {
+          "number": 3,
+          "titleKey": "book_algo_ch3_title",
+          "sections": [
+            {
+              "titleKey": "book_algo_ch3_sec1_title",
+              "contentKey": "book_algo_ch3_sec1_content"
+            },
+            {
+              "titleKey": "book_algo_ch3_sec2_title",
+              "contentKey": "book_algo_ch3_sec2_content"
+            }
+          ]
+        },
+        {
+          "number": 4,
+          "titleKey": "book_algo_ch4_title",
+          "sections": [
+            {
+              "titleKey": "book_algo_ch4_sec1_title",
+              "contentKey": "book_algo_ch4_sec1_content"
+            },
+            {
+              "titleKey": "book_algo_ch4_sec2_title",
+              "contentKey": "book_algo_ch4_sec2_content"
+            }
+          ]
+        },
+        {
+          "number": 5,
+          "titleKey": "book_algo_ch5_title",
+          "sections": [
+            {
+              "titleKey": "book_algo_ch5_sec1_title",
+              "contentKey": "book_algo_ch5_sec1_content"
+            },
+            {
+              "titleKey": "book_algo_ch5_sec2_title",
+              "contentKey": "book_algo_ch5_sec2_content"
+            }
+          ]
+        },
+        {
+          "number": 6,
+          "titleKey": "book_algo_ch6_title",
+          "sections": [
+            {
+              "titleKey": "book_algo_ch6_sec1_title",
+              "contentKey": "book_algo_ch6_sec1_content"
+            },
+            {
+              "titleKey": "book_algo_ch6_sec2_title",
+              "contentKey": "book_algo_ch6_sec2_content"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c101",
+      "titleKey": "book_c101_title",
+      "authorKey": "book_c101_author",
+      "descriptionKey": "book_c101_desc",
+      "chapters": [
+        {
+          "number": 1,
+          "titleKey": "book_c101_ch1_title",
+          "sections": [
+            {
+              "titleKey": "book_c101_ch1_sec1_title",
+              "contentKey": "book_c101_ch1_sec1_content"
+            },
+            {
+              "titleKey": "book_c101_ch1_sec2_title",
+              "contentKey": "book_c101_ch1_sec2_content"
+            }
+          ]
+        },
+        {
+          "number": 2,
+          "titleKey": "book_c101_ch2_title",
+          "sections": [
+            {
+              "titleKey": "book_c101_ch2_sec1_title",
+              "contentKey": "book_c101_ch2_sec1_content"
+            },
+            {
+              "titleKey": "book_c101_ch2_sec2_title",
+              "contentKey": "book_c101_ch2_sec2_content"
+            }
+          ]
+        },
+        {
+          "number": 3,
+          "titleKey": "book_c101_ch3_title",
+          "sections": [
+            {
+              "titleKey": "book_c101_ch3_sec1_title",
+              "contentKey": "book_c101_ch3_sec1_content"
+            }
+          ]
+        },
+        {
+          "number": 4,
+          "titleKey": "book_c101_ch4_title",
+          "sections": [
+            {
+              "titleKey": "book_c101_ch4_sec1_title",
+              "contentKey": "book_c101_ch4_sec1_content"
+            },
+            {
+              "titleKey": "book_c101_ch4_sec2_title",
+              "contentKey": "book_c101_ch4_sec2_content"
+            }
+          ]
+        },
+        {
+          "number": 5,
+          "titleKey": "book_c101_ch5_title",
+          "sections": [
+            {
+              "titleKey": "book_c101_ch5_sec1_title",
+              "contentKey": "book_c101_ch5_sec1_content"
+            },
+            {
+              "titleKey": "book_c101_ch5_sec2_title",
+              "contentKey": "book_c101_ch5_sec2_content"
+            }
+          ]
+        },
+        {
+          "number": 6,
+          "titleKey": "book_c101_ch6_title",
+          "sections": [
+            {
+              "titleKey": "book_c101_ch6_sec1_title",
+              "contentKey": "book_c101_ch6_sec1_content"
+            },
+            {
+              "titleKey": "book_c101_ch6_sec2_title",
+              "contentKey": "book_c101_ch6_sec2_content"
+            }
+          ]
+        },
+        {
+          "number": 7,
+          "titleKey": "book_c101_ch7_title",
+          "sections": [
+            {
+              "titleKey": "book_c101_ch7_sec1_title",
+              "contentKey": "book_c101_ch7_sec1_content"
+            },
+            {
+              "titleKey": "book_c101_ch7_sec2_title",
+              "contentKey": "book_c101_ch7_sec2_content"
+            }
+          ]
+        },
+        {
+          "number": 8,
+          "titleKey": "book_c101_ch8_title",
+          "sections": [
+            {
+              "titleKey": "book_c101_ch8_sec1_title",
+              "contentKey": "book_c101_ch8_sec1_content"
+            },
+            {
+              "titleKey": "book_c101_ch8_sec2_title",
+              "contentKey": "book_c101_ch8_sec2_content"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -50,6 +50,7 @@
           <li data-app="calc"><button type="button" class="shortcut-btn">Calculator</button> <kbd>ALT</kbd>+<kbd>C</kbd></li>
           <li data-app="alarm"><button type="button" class="shortcut-btn">Alarm</button> <kbd>ALT</kbd>+<kbd>A</kbd></li>
           <li data-app="timer"><button type="button" class="shortcut-btn">TIMER</button> <kbd>ALT</kbd>+<kbd>SHIFT</kbd>+<kbd>T</kbd></li>
+          <li data-app="books"><button type="button" class="shortcut-btn" data-i18n="sh_books">Book Reader</button> <kbd>ALT</kbd>+<kbd>B</kbd></li>
         </ul>
       </aside>
 
@@ -189,8 +190,17 @@
       <ol id="timer-laps" class="shell-laps mono"></ol>
     </div>
 
+    <div id="modal-books" class="shell-modal glass is-hidden" role="dialog" aria-labelledby="modal-books-title" aria-hidden="true">
+      <header class="shell-modal__head">
+        <h2 class="shell-modal__title mono" id="modal-books-title" data-i18n="books_title">Book Reader</h2>
+        <button type="button" class="shell-modal__close" data-close-modal data-i18n-aria="modal_close" aria-label="Kapat">×</button>
+      </header>
+      <div id="books-root" class="gchu-books-root"></div>
+    </div>
+
     <script src="./i18n.js"></script>
     <script src="./main.js"></script>
+    <script src="./books-app.js"></script>
     <script src="./shell-apps.js"></script>
     <script src="./games-library.js"></script>
     <script src="./gnuchanos-wm.js"></script>

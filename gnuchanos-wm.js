@@ -69,6 +69,7 @@
     alarm: "Alarm",
     timer: "TIMER",
     library: "Game Library",
+    books: "Book Reader",
   };
 
   /** Pencere başlığı: i18n anahtarı (yoksa APP_TITLES) */
@@ -81,6 +82,7 @@
     alarm: "ma_title",
     timer: "mt_title",
     library: "sh_library",
+    books: "books_title",
   };
 
   function resolvedAppWindowTitle(appId) {
@@ -142,6 +144,7 @@
     alarm: 0.36,
     timer: 0.38,
     library: 0.88,
+    books: 0.64,
   };
 
   const APP_WIDTH_MAX = {
@@ -153,6 +156,7 @@
     alarm: 360,
     timer: 380,
     library: 1400,
+    books: 620,
   };
 
   const LS_EDITOR = "gnuchanos_editor";
@@ -691,6 +695,30 @@
       win.__gchuCleanup = () => {
         frameRoot._gchuLibAbort?.();
       };
+      return;
+    }
+
+    if (appId === "books") {
+      frameRoot.innerHTML = '<div class="gchu-books-root"></div>';
+      const root = frameRoot.querySelector(".gchu-books-root");
+
+      const tryInitBooks = (attempts = 2) => {
+        if (typeof window.__gnuchanosInitBooksRoot === "function") {
+          window.__gnuchanosInitBooksRoot(root);
+          return;
+        }
+        if (attempts > 0) {
+          window.setTimeout(() => tryInitBooks(attempts - 1), 50);
+          return;
+        }
+        const errMsg =
+          typeof window.__gnuchanosT === "function"
+            ? window.__gnuchanosT("books_load_err")
+            : "Book Reader could not be loaded.";
+        root.innerHTML = `<p class="shell-muted mono">${errMsg}</p>`;
+      };
+
+      tryInitBooks();
       return;
     }
 

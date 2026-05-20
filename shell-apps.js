@@ -537,6 +537,7 @@
     "modal-calc",
     "modal-alarm",
     "modal-timer",
+    "modal-books",
   ];
 
   function closeAll() {
@@ -700,6 +701,7 @@
         KeyT: "editor",
         KeyC: "calc",
         KeyA: "alarm",
+        KeyB: "books",
       };
       const app = map[e.code];
       if (app) {
@@ -905,6 +907,11 @@
     initAlarmRoot(alarmMount);
   }
 
+  const booksRoot = document.getElementById("books-root");
+  if (booksRoot && typeof window.__gnuchanosInitBooksRoot === "function") {
+    window.__gnuchanosInitBooksRoot(booksRoot);
+  }
+
   window.addEventListener("gnuchanos-locale", () => {
     syncWallFileStatusIfEmpty();
     const wuh = document.getElementById("wall-url-hint");
@@ -921,6 +928,9 @@
     }
     if (editorStatus?.dataset.gchuSavedFlash === "1") {
       editorStatus.textContent = i18nStr("me_saved", {}, "Saved.");
+    }
+    if (typeof window.__gnuchanosRefreshBooksLocale === "function") {
+      window.__gnuchanosRefreshBooksLocale();
     }
   });
 })();

@@ -35,11 +35,36 @@ Son güncelleme: 2026-05-19
 - [ ] Görev çubuğu: Masaüstü simgeleri, pencere listesi, hızlı erişim butonu
 - [ ] Pencere başlığı çubuk: Minimalist kontrol, tema seçici, sabitlen/serbest kal
 
-## Devam (Diğer)
+## Öncelikli Hedefler
 
-- [ ] Büyük `games.json`: isteğe bağlı sayfalama / sanal liste (şu an liste üst sınırı + arama)
-- [ ] GitHub Pages: `main` + **root** doğrula; `.nojekyll` gerekirse ekle
-- [ ] TS `src/` ile web kökü arasında otomatik `gnuchanos.json` üretimi
+- [ ] Kitap kütüphanesini büyüt ve `Advanced Library` için altyapı oluştur
+  - [ ] Programlama dilleri koleksiyonunu belirle ve kitap / rehberler için önceliklendirme yap
+  - [ ] Her dil için kısa tanıtım, kullanım alanı ve temel sözdizimi örnekleri hazırla
+  - [ ] `en.json` ve `tr.json` içinde dil başlıklarını, açıklamaları ve içerik anahtarlarını destekle
+  - [ ] Kütüphane sayfasında arama, filtreleme ve kategori kartları tasarla
+- [ ] Mevcut kitapları güçlendir ve içerikleri netleştir
+  - [ ] `C 101 and more` kitabını tam bir başlangıç + ileri seviye rehberine dönüştür
+  - [ ] `Algorithm 101 and Advanced` kitabını yeni başlayanlar için sadeleştir, ileri içeriği adım adım anlat
+  - [ ] `books.json` yapısını yeni bölüm ve anahtar destekleriyle güncelle
+  - [ ] Kitaplara pratiğe yönelik görevler, karşılaştırma örnekleri ve hızlı alıştırmalar ekle
+
+## Uygulama ve Altyapı
+
+- [ ] Kitap uygulamasını daha modüler ve dayanıklı hale getir
+  - [ ] `books-app.js` içinde kitap yüklemesini modülerleştir
+  - [ ] `books.json` / `languages/*.json` anahtar uyumsuzluklarını kontrol eden basit bir doğrulama kuralı ekle
+  - [ ] Bölüm ilerlemesini kaydeden ve geri dönen kullanıcı deneyimini iyileştir
+- [ ] Merkezi dil sistemini tamamla
+  - [ ] Tüm diller için tam çeviri desteği: EN, TR, DE, FR, ES, IT, PT, RU, JA, KO, ZH, AR
+  - [ ] Çoğul, bağlam, tarih/sayı formatı ve RTL destekleri ekle
+- [ ] Pencere yöneticisini geliştir
+  - [ ] Pencere yapıştırma, döşeme modları ve durum kalıcılığı
+  - [ ] Gelişmiş kısayollar: `ALT+Tab`, `ALT+Q`, `ALT+M`
+  - [ ] Görev çubuğu ile pencere listesi ve hızlı erişim desteği
+- [ ] Diğer altyapı işleri
+  - [ ] `games.json` için isteğe bağlı sayfalama / sanal liste desteği
+  - [ ] GitHub Pages `main` / root dağıtımını doğrula
+  - [ ] `src/` → web kökü arasında otomatik `gnuchanos.json` üretimini kur
 
 ## Notlar
 

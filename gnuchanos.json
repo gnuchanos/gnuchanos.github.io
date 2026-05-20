@@ -50,6 +50,11 @@
         "id": "timer",
         "label": "TIMER",
         "hint": "ALT+SHIFT+T"
+      },
+      {
+        "id": "books",
+        "label": "Book Reader",
+        "hint": "ALT+B"
       }
     ]
   }

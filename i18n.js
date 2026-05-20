@@ -218,7 +218,7 @@
 
   function normalize(code) {
     const c = String(code || "").toLowerCase();
-    return LANGS.some((L) => L.code === c) ? c : "tr";
+    return LANGS.some((L) => L.code === c) ? c : "en";
   }
 
   function getLocale() {
@@ -319,9 +319,9 @@
 
   function readStoredLocale() {
     try {
-      current = normalize(localStorage.getItem(LS) || "tr");
+      current = normalize(localStorage.getItem(LS) || "en");
     } catch {
-      current = "tr";
+      current = "en";
     }
   }
 
