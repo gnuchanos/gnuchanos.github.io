@@ -15,6 +15,41 @@
   let currentBookId = null;
   let currentChapterIdx = 0;
   let booksRoot = null;
+  const BOOKS_JSON_VERSION = 1;
+
+  function isObject(value) {
+    return value && typeof value === "object" && !Array.isArray(value);
+  }
+
+  function getBookById(bookId) {
+    if (!bookId || !booksData || !Array.isArray(booksData.books)) return null;
+    return booksData.books.find((book) => book.id === bookId) || null;
+  }
+
+  function isValidBooksData(data) {
+    if (!isObject(data) || !Array.isArray(data.books)) return false;
+    return data.books.every((book) => {
+      if (!isObject(book) || typeof book.id !== "string") return false;
+      if (!Array.isArray(book.chapters)) return false;
+      return book.chapters.every((chapter) => {
+        if (!isObject(chapter) || (typeof chapter.number !== "number" && typeof chapter.number !== "string")) return false;
+        if (chapter.titleKey && typeof chapter.titleKey !== "string") return false;
+        if (!Array.isArray(chapter.sections)) return false;
+        return chapter.sections.every((section) => {
+          if (!isObject(section)) return false;
+          if (section.titleKey && typeof section.titleKey !== "string") return false;
+          if (section.contentKey && typeof section.contentKey !== "string") return false;
+          return true;
+        });
+      });
+    });
+  }
+
+  function normalizeBooksData(data) {
+    if (!isValidBooksData(data)) return null;
+    if (typeof data.version !== "number") data.version = BOOKS_JSON_VERSION;
+    return data;
+  }
 
   function loadBooksProgress() {
     try {
@@ -172,8 +207,11 @@
       const response = await fetch(new URL("./books.json", document.baseURI));
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const json = await response.json();
-      if (json && typeof json === "object" && Array.isArray(json.books)) {
-        booksData = json;
+      const normalized = normalizeBooksData(json);
+      if (normalized) {
+        booksData = normalized;
+      } else {
+        throw new Error("Invalid books.json structure");
       }
       return true;
     } catch (err) {
@@ -360,6 +398,31 @@
     const { main, content } = ensureBooksShell(root);
     content.innerHTML = "";
     setSidebarMode(root, false);
+
+    const savedBook = savedBookId ? booksData.books.find((b) => b.id === savedBookId) : null;
+    const savedChapter = savedBook ? getSavedChapter(savedBookId) : 0;
+    if (savedBook && savedChapter > 0) {
+      const resumeSection = document.createElement("div");
+      resumeSection.className = "books-resume-section shell-muted mono";
+
+      const resumeText = document.createElement("span");
+      resumeText.textContent = i18nStr(
+        "books_resume_from",
+        { n: String(savedChapter + 1) },
+        `Resume from chapter ${savedChapter + 1}`,
+      );
+      resumeSection.appendChild(resumeText);
+
+      const resumeButton = document.createElement("button");
+      resumeButton.type = "button";
+      resumeButton.className = "shell-btn shell-btn--ghost mono books-resume-btn";
+      resumeButton.textContent = i18nStr("books_resume", {}, "Resume");
+      resumeButton.addEventListener("click", () => openBook(savedBookId, root));
+      resumeSection.appendChild(resumeButton);
+
+      content.appendChild(resumeSection);
+    }
+
     if (!booksData || !booksData.books || booksData.books.length === 0) {
       const emptyDiv = document.createElement("div");
       emptyDiv.className = "shell-muted mono";
@@ -396,6 +459,17 @@
       readBtn.textContent = i18nStr(resumeMode ? "books_resume" : "books_read", {}, resumeMode ? "Resume" : "Oku");
       readBtn.addEventListener("click", () => openBook(book.id, root));
 
+      if (resumeMode) {
+        const progressNote = document.createElement("span");
+        progressNote.className = "books-list-progress shell-muted";
+        progressNote.textContent = i18nStr(
+          "books_resume_from",
+          { n: String(savedChapter + 1) },
+          `Chapter ${savedChapter + 1}`,
+        );
+        li.appendChild(progressNote);
+      }
+
       li.appendChild(authorSpan);
       li.appendChild(titleSpan);
       li.appendChild(descSpan);
@@ -415,17 +489,19 @@
   function renderBookChapter(root, bookId, chapterIdx) {
     root = resolveBooksRoot(root);
     if (!root) return;
+    currentBookId = bookId;
+    root = resolveBooksRoot(root);
     const { main, content } = ensureBooksShell(root);
     content.innerHTML = "";
-    const book = booksData.books.find((b) => b.id === bookId);
-    if (!book || !book.chapters || chapterIdx < 0 || chapterIdx >= book.chapters.length) {
+    const book = getBookById(bookId);
+    if (!book || !Array.isArray(book.chapters) || chapterIdx < 0 || chapterIdx >= book.chapters.length) {
       const errDiv = document.createElement("div");
       errDiv.className = "shell-muted mono";
-      errDiv.textContent = "Chapter not found";
+      errDiv.textContent = i18nStr("books_load_err", {}, "Chapter not found");
       main.appendChild(errDiv);
       return;
     }
-      saveBooksProgress(bookId, chapterIdx);
+    saveBooksProgress(bookId, chapterIdx);
 
       const bookHeader = document.createElement("div");
       bookHeader.className = "books-book-header";

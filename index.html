@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="GNUCHANOS — hafif, klavye odaklı Linux masaüstü kabuğu (tiling WM, panel, launcher). GitHub Pages sitesi." />
     <meta name="theme-color" content="#1a0b28" />
-    <title>GNUCHANOS</title>
+    <title data-i18n="site_title">GNUCHANOS</title>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -24,9 +24,9 @@
       <div class="bar__cluster">
         <span class="bar-avatar" aria-hidden="true" title=""></span>
         <span class="ws-dots" id="ws-dots" data-i18n-title="ws_dots_title" title="workspace"><span class="on"></span><span></span><span></span><span></span></span>
-        <span class="ws-title" id="ws-title">WorkStation 1</span>
+        <span class="ws-title" id="ws-title" data-i18n="ws_title">WorkStation 1</span>
       </div>
-      <div class="bar__center" id="bar-center">| Gnu-Linux My Life |</div>
+      <div class="bar__center" id="bar-center" data-i18n="header_tagline">| Gnu-Linux My Life |</div>
       <div class="bar__cluster bar__cluster--end">
         <div class="bar-audio-lang mono">
           <label class="sr-only" for="lang-select" data-i18n="lang_label">Dil</label>
@@ -43,13 +43,13 @@
       <aside id="shortcuts-panel" class="shortcuts glass" data-i18n-aria="shortcuts_aria" aria-label="Kısayollar (masaüstü referansı)">
         <p class="shortcuts__hint mono" data-i18n="shortcuts_hint">CLOSE OR OPEN PRESS `</p>
         <ul class="shortcuts__list mono" id="shortcuts-list">
-          <li data-app="music"><button type="button" class="shortcut-btn">Music Player</button> <kbd>ALT</kbd>+<kbd>M</kbd></li>
-          <li data-app="library"><button type="button" class="shortcut-btn">Game Library</button> <kbd>ALT</kbd>+<kbd>G</kbd></li>
-          <li data-app="wall"><button type="button" class="shortcut-btn">Wallpaper Manager</button> <kbd>ALT</kbd>+<kbd>W</kbd></li>
-          <li data-app="editor"><button type="button" class="shortcut-btn">Text Editor</button> <kbd>ALT</kbd>+<kbd>T</kbd></li>
-          <li data-app="calc"><button type="button" class="shortcut-btn">Calculator</button> <kbd>ALT</kbd>+<kbd>C</kbd></li>
-          <li data-app="alarm"><button type="button" class="shortcut-btn">Alarm</button> <kbd>ALT</kbd>+<kbd>A</kbd></li>
-          <li data-app="timer"><button type="button" class="shortcut-btn">TIMER</button> <kbd>ALT</kbd>+<kbd>SHIFT</kbd>+<kbd>T</kbd></li>
+          <li data-app="music"><button type="button" class="shortcut-btn" data-i18n="sh_music">Music Player</button> <kbd>ALT</kbd>+<kbd>M</kbd></li>
+          <li data-app="library"><button type="button" class="shortcut-btn" data-i18n="sh_library">Game Library</button> <kbd>ALT</kbd>+<kbd>G</kbd></li>
+          <li data-app="wall"><button type="button" class="shortcut-btn" data-i18n="sh_wall">Wallpaper Manager</button> <kbd>ALT</kbd>+<kbd>W</kbd></li>
+          <li data-app="editor"><button type="button" class="shortcut-btn" data-i18n="sh_editor">Text Editor</button> <kbd>ALT</kbd>+<kbd>T</kbd></li>
+          <li data-app="calc"><button type="button" class="shortcut-btn" data-i18n="sh_calc">Calculator</button> <kbd>ALT</kbd>+<kbd>C</kbd></li>
+          <li data-app="alarm"><button type="button" class="shortcut-btn" data-i18n="sh_alarm">Alarm</button> <kbd>ALT</kbd>+<kbd>A</kbd></li>
+          <li data-app="timer"><button type="button" class="shortcut-btn" data-i18n="sh_timer">TIMER</button> <kbd>ALT</kbd>+<kbd>SHIFT</kbd>+<kbd>T</kbd></li>
           <li data-app="books"><button type="button" class="shortcut-btn" data-i18n="sh_books">Book Reader</button> <kbd>ALT</kbd>+<kbd>B</kbd></li>
         </ul>
       </aside>
@@ -127,9 +127,9 @@
       <div class="shell-file-wrap">
         <div class="shell-file-trigger">
           <input type="file" id="wall-file" class="shell-file-input" accept="image/*" />
-          <span class="shell-btn shell-btn--ghost mono shell-file-fake" data-i18n="mw_file_btn">Dosya seç…</span>
+          <span class="shell-btn shell-btn--ghost mono shell-file-fake" data-i18n="mw_file_btn">Choose file…</span>
         </div>
-        <span id="wall-file-status" class="shell-file-status mono" aria-live="polite">Henüz dosya seçilmedi</span>
+        <span id="wall-file-status" class="shell-file-status mono" aria-live="polite" data-i18n="mw_file_st">No file selected yet</span>
       </div>
       <label class="shell-field mono" data-i18n="mw_url_l">Görsel URL</label>
       <input type="url" id="wall-url" class="shell-input mono" data-i18n="mw_url_ph" placeholder="https://…" />

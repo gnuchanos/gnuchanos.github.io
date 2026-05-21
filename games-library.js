@@ -384,7 +384,7 @@
             }
             const tit = document.createElement("span");
             tit.className = "gchu-lib-random-title";
-            tit.textContent = g.title || slugKey(g);
+            tit.textContent = gameTitle(g);
             li.appendChild(tit);
             li.addEventListener("click", () => {
               const sideLi = findLiForSlug(slugKey(g));
@@ -458,6 +458,30 @@
             .join("");
         }
 
+        function gameTitle(g) {
+          if (!g || typeof g !== "object") return "";
+          if (g.titleKey) return L(g.titleKey, {}, g.title || slugKey(g));
+          return g.title || slugKey(g);
+        }
+
+        function gameDescription(g) {
+          if (!g || typeof g !== "object") return "";
+          if (g.descriptionKey) return L(g.descriptionKey, {}, g.description || "");
+          return g.description || "";
+        }
+
+        function gameHowToPlay(g) {
+          if (!g || typeof g !== "object") return "";
+          if (g.howToPlayKey) return L(g.howToPlayKey, {}, g.howToPlayText || "");
+          return g.howToPlayText || "";
+        }
+
+        function gameSegmentTitle(g) {
+          if (!g || typeof g !== "object") return "";
+          if (g.segmentTitleKey) return L(g.segmentTitleKey, {}, g.segmentTitle || "");
+          return g.segmentTitle || "";
+        }
+
         function renderDetail(g) {
           selected = g;
           mainEl.classList.remove("gchu-lib-main--browse");
@@ -468,21 +492,23 @@
           if (descLabEl) descLabEl.textContent = L("lib_desc", {}, "Açıklama");
           const bg = safeHttpUrl(thumbUrl(g));
           heroEl.style.backgroundImage = bg ? `url(${JSON.stringify(bg)})` : "";
-          titleEl.textContent = g.title || "—";
-          segEl.textContent = g.segmentTitle ? L("lib_list_prefix", { name: g.segmentTitle }) : "";
-          const desc = (g.description || "").replace(/\s+/g, " ").trim();
+          titleEl.textContent = gameTitle(g) || "—";
+          const segmentTitle = gameSegmentTitle(g);
+          segEl.textContent = segmentTitle ? L("lib_list_prefix", { name: segmentTitle }) : "";
+          const desc = (gameDescription(g) || "").replace(/\s+/g, " ").trim();
           const noDesc = L("lib_no_desc", {}, "Açıklama yok.");
           descEl.innerHTML =
             "<p>" +
             escapeHtml(desc.length > 900 ? `${desc.slice(0, 900)}…` : desc || noDesc) +
             "</p>";
-          if (g.howToPlayText) {
+          const howToPlay = gameHowToPlay(g);
+          if (howToPlay) {
             descEl.innerHTML +=
               '<p class="gchu-lib-how"><strong>' +
               escapeHtml(L("lib_howto", {}, "Nasıl oynanır:")) +
               "</strong> " +
-              escapeHtml(String(g.howToPlayText).slice(0, 500)) +
-              (String(g.howToPlayText).length > 500 ? "…" : "") +
+              escapeHtml(String(howToPlay).slice(0, 500)) +
+              (String(howToPlay).length > 500 ? "…" : "") +
               "</p>";
           }
           const tags = Array.isArray(g.tags) ? g.tags.slice(0, 16) : [];
@@ -531,7 +557,7 @@
             }
             const tit = document.createElement("span");
             tit.className = "gchu-lib-item-title";
-            tit.textContent = g.title || key;
+            tit.textContent = gameTitle(g);
             li.appendChild(tit);
             li.addEventListener("click", () => selectListItem(li, g));
             li.addEventListener("dblclick", (ev) => {
@@ -540,7 +566,7 @@
               const url = playUrlFromGame(g);
               if (url && typeof window.__gnuchanosSpawnIframePlayWindow === "function") {
                 const gfb = L("wm_game_fallback", {}, "Oyun");
-                window.__gnuchanosSpawnIframePlayWindow(url, g.title || gfb);
+                window.__gnuchanosSpawnIframePlayWindow(url, gameTitle(g) || gfb);
               }
             });
             frag.appendChild(li);
@@ -650,7 +676,7 @@
           const url = playUrlFromGame(selected);
           if (url && typeof window.__gnuchanosSpawnIframePlayWindow === "function") {
             const gfb = L("wm_game_fallback", {}, "Oyun");
-            window.__gnuchanosSpawnIframePlayWindow(url, selected.title || gfb);
+            window.__gnuchanosSpawnIframePlayWindow(url, gameTitle(selected) || gfb);
           }
         });
 

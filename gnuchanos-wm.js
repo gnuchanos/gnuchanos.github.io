@@ -286,6 +286,7 @@
     bar.addEventListener("mousedown", (e) => {
       if (e.button !== 0) return;
       if (win.classList.contains("gchu-window--max")) return;
+      if (e.target.closest(".gchu-window__close, .gchu-window__max, .gchu-window__resize, button, a, input, select, textarea")) return;
       e.preventDefault();
       focusWin(win);
       const wr = win.getBoundingClientRect();
@@ -396,7 +397,7 @@
   function attachWindowControls(win) {
     if (win.dataset.wmAttached === "1") return;
     win.dataset.wmAttached = "1";
-    const dragEl = win.querySelector(".gchu-window__drag") || win.querySelector(".gchu-window__titlebar");
+    const dragEl = win.querySelector(".gchu-window__titlebar");
     const handle = win.querySelector(".gchu-window__resize");
     const closeBtn = win.querySelector(".gchu-window__close");
     if (dragEl) initDrag(win, dragEl);

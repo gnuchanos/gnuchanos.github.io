@@ -51,9 +51,9 @@ Son güncelleme: 2026-05-19
 ## Uygulama ve Altyapı
 
 - [ ] Kitap uygulamasını daha modüler ve dayanıklı hale getir
-  - [ ] `books-app.js` içinde kitap yüklemesini modülerleştir
-  - [ ] `books.json` / `languages/*.json` anahtar uyumsuzluklarını kontrol eden basit bir doğrulama kuralı ekle
-  - [ ] Bölüm ilerlemesini kaydeden ve geri dönen kullanıcı deneyimini iyileştir
+  - [x] `books-app.js` içinde kitap yüklemesini modülerleştir
+  - [x] `books.json` / `languages/*.json` anahtar uyumsuzluklarını kontrol eden basit bir doğrulama kuralı ekle
+  - [x] Bölüm ilerlemesini kaydeden ve geri dönen kullanıcı deneyimini iyileştir
 - [ ] Merkezi dil sistemini tamamla
   - [ ] Tüm diller için tam çeviri desteği: EN, TR, DE, FR, ES, IT, PT, RU, JA, KO, ZH, AR
   - [ ] Çoğul, bağlam, tarih/sayı formatı ve RTL destekleri ekle

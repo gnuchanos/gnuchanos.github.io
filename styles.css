@@ -484,6 +484,13 @@ code {
   color: var(--lavender-soft);
   background: linear-gradient(180deg, rgba(52, 22, 78, 0.65) 0%, rgba(43, 16, 64, 0.5) 100%);
   border-bottom: 1px solid var(--glass-border);
+  cursor: grab;
+}
+
+.gchu-window__titlebar button,
+.gchu-window__titlebar .gchu-window__max,
+.gchu-window__titlebar .gchu-window__close {
+  cursor: pointer;
 }
 
 .gchu-window--focus .gchu-window__titlebar {

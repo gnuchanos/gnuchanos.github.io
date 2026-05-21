@@ -1,360 +1,357 @@
-/**
- * GNUCHANOS — üst çubuk dil seçici + kabuk metinleri.
- * localStorage: gnuchanos_locale (tr|en|de|…)
- */
-(function gnuchanosI18n() {
-  const LS = "gnuchanos_locale";
-  const LANGS = [
-    { code: "tr", label: "TR · Türkçe" },
-    { code: "en", label: "EN · English" },
-    { code: "de", label: "DE · Deutsch" },
-    { code: "fr", label: "FR · Français" },
-    { code: "es", label: "ES · Español" },
-    { code: "it", label: "IT · Italiano" },
-    { code: "pt", label: "PT · Português" },
-    { code: "ru", label: "RU · Русский" },
-    { code: "ja", label: "JA · 日本語" },
-    { code: "ko", label: "KO · 한국어" },
-    { code: "zh", label: "ZH · 中文" },
-    { code: "ar", label: "AR · العربية" },
-  ];
+// Dynamic i18n module for static sites
+// Usage:
+// import i18n from './i18n.js';
+// await i18n.init({ defaultLang: 'en', path: '/languages/' });
+// i18n.t('greeting.hello') -> returns translated string
 
-  const CLOCK_LOCALE = {
-    tr: "tr-TR",
-    en: "en-GB",
-    de: "de-DE",
-    fr: "fr-FR",
-    es: "es-ES",
-    it: "it-IT",
-    pt: "pt-PT",
-    ru: "ru-RU",
-    ja: "ja-JP",
-    ko: "ko-KR",
-    zh: "zh-CN",
-    ar: "ar",
-  };
+const i18n = (() => {
+	let currentLang = null;
+	let defaultLang = 'en';
+	let languagesPath = '/languages/';
+	const cache = {};
+	const cacheRaw = {}; // raw JSON text per lang, used for change detection in watch mode
+	let _watchTimer = null;
+	let _watchInterval = 3000;
+	const listeners = new Set();
 
-  /** @type {Record<string, Record<string, string>>} */
-  const BUNDLES = {};
+	function getBrowserLang() {
+		const nav = navigator && (navigator.languages && navigator.languages[0]) || navigator.language || navigator.userLanguage;
+		if (!nav) return null;
+		return nav.split('-')[0];
+	}
 
-  // Fallback EN bundle (used if JSON load fails)
-  const EN_FALLBACK = {
-    lang_label: "Language",
-    vol_title: "Volume (PulseAudio)",
-    shortcuts_hint: "CLOSE OR OPEN PRESS ` · ALT+SPACE launcher",
-    shortcuts_aria: "Shortcuts (desktop reference)",
-    sh_pulse: "PulseAudio",
-    sh_music: "Music Player",
-    sh_library: "Game Library",
-    sh_wall: "Wallpaper Manager",
-    sh_editor: "Text Editor",
-    sh_calc: "Calculator",
-    sh_alarm: "Alarm",
-    sh_timer: "TIMER",
-    footer_aria: "Status bar (decorative)",
-    ft_temp: "Temp:",
-    ft_cpu: "CPU:",
-    ft_ram: "RAM:",
-    ft_net: "NetSpeed:",
-    desktop_aria: "GNUCHANOS window area — drag title bar, resize bottom-right corner",
-    ln_title: "Launcher",
-    ln_placeholder: "Filter…",
-    ln_aria: "Launcher",
-    ws_dot_aria: "Workspace {{n}}",
-    ws_dots_title: "Workspaces",
-    workspace_prefix: "WorkStation",
-    modal_close: "Close",
-    mp_title: "PulseAudio",
-    mp_note: "Browser session: beeps and alarm sounds. YouTube audio is separate inside iframe.",
-    mp_vol: "Master volume",
-    mp_mute: "Mute",
-    mm_title: "Music Player",
-    mw_title: "Wallpaper Manager",
-    mw_note: "Preset or your own image / URL.",
-    mw_def: "Default",
-    mw_svg: "Forest SVG",
-    mw_grad: "Gradient only",
-    mw_file_l: "Image file",
-    mw_file_btn: "Choose file…",
-    mw_file_st: "No file selected yet",
-    mw_url_l: "Image URL",
-    mw_url_ph: "https://… (HTTPS only)",
-    mw_url_https_err: "Only https:// image URLs are accepted.",
-    mw_apply: "Apply URL",
-    mw_clear: "Clear custom",
-    me_title: "Text Editor",
-    me_ph: "Notes…",
-    me_save: "Save",
-    me_saved: "Saved.",
-    mc_title: "Calculator",
-    mc_eval_err: "Err",
-    ma_title: "Alarm",
-    mt_title: "TIMER",
-    mt_note: "Stopwatch: lap log.",
-    mt_go: "Start / Pause",
-    mt_lap: "Lap",
-    mt_reset: "Reset",
-    win_welcome: "Welcome",
-    wm_welcome_loading: "Loading…",
-    wm_welcome_err: "Could not read welcome-message.html.",
-    wm_drag_title: "Drag · double-click to maximize / restore",
-    wm_win_maximize: "Fill desktop",
-    wm_win_restore: "Restore previous size",
-    wm_close: "Close",
-    wm_resize: "Resize",
-    music_load_err: "Music UI could not be loaded.",
-    lib_js_missing: "games-library.js did not load — Game Library is unavailable.",
-    wm_game_fallback: "Game",
-    pulse_win_note: "Browser session: volume slider.",
-    lib_loading: "Loading library…",
-    lib_brand_title: "Game Library",
-    lib_search_ph: "Search title or slug…",
-    lib_list_aria: "Game list",
-    lib_empty_title: "No results",
-    lib_empty_hint: "Change the search or clear the box.",
-    lib_empty_cat_title: "Empty catalog",
-    lib_empty_cat_hint: "There are no games to list in this file.",
-    lib_no_match_title: "No matches",
-    lib_no_match_hint: "Try another search or clear the box.",
-    lib_play: "PLAY",
-    lib_store: "Store",
-    lib_browser: "Browser",
-    lib_desc: "Description",
-    lib_tags: "Tags",
-    lib_summary: "Overview",
-    lib_catalog: "Catalog",
-    lib_other: "Other",
-    lib_browse_random_lab: "Random picks — click to select on the left",
-    lib_browse_search_line: "Search: «{{q}}» · {{len}} matches (first {{m}} on the left)",
-    lib_browse_trunc: "{{len}} games — showing first {{m}} on the left",
-    lib_browse_pick: "{{len}} games — select one on the left",
-    lib_seg_summary: "Segment summary",
-    lib_no_data: "No data",
-    lib_browse_desc_p1: "Click a title in the left list for details and play.",
-    lib_browse_desc_p2: "Use ↓ / ↑ in the search box to move in the list; Enter to play.",
-    lib_no_genre_summary: "No genre summary",
-    lib_stats_langs: "Languages",
-    lib_stats_platform: "Platform",
-    lib_howto: "How to play:",
-    lib_no_desc: "No description.",
-    lib_list_prefix: "List: {{name}}",
-    lib_play_tip_ok: "Play in separate window (Enter)",
-    lib_play_tip_no: "No play URL",
-    lib_count_none: "No matches.",
-    lib_count_trunc: "{{shown}} / {{total}} shown — try a narrower search.",
-    lib_count_all: "{{n}} games",
-    lib_load_more: "+{{next}} more ({{left}} left)",
-    lib_err_title: "Could not load",
-    lib_err_hint: "games.json could not be read or is invalid.",
-    wall_win_tablist_aria: "Wallpaper",
-    wall_win_tab_ready: "Ready wallpapers",
-    wall_win_tab_manual: "Manual add",
-    wall_win_ready_hint: "Click an item in the list — scroll to see all presets.",
-    wall_win_manual_hint: "Add your own wallpaper with a file or image URL.",
-    music_shuffle_title: "Shuffle",
-    music_prev_title: "Previous",
-    music_pp_title: "Pause / resume",
-    music_next_title: "Next",
-    music_repeat_0: "Repeat: off",
-    music_repeat_1: "Repeat: all",
-    music_repeat_2: "Repeat: one track",
-    music_hint: "Queue — one YouTube URL per line (save at the bottom like Text Editor).",
-    music_ta_placeholder: "https://www.youtube.com/watch?v=…",
-    music_play_btn: "Save and play",
-    music_meta_playlist: "Playlist",
-    music_meta_video: "Video",
-    music_list_prefix: "List",
-    music_artist_youtube: "YouTube",
-    music_no_line: "No current line",
-    music_queue_empty: "Queue is empty.",
-    music_no_valid_yt: "No valid YouTube link.",
-    music_no_prev: "No previous track.",
-    music_queue_done: "End of queue.",
-    music_load_queue_first: "Load the queue first.",
-    music_queue_pos: "Track {{cur}} / {{total}}",
-    music_iframe_title: "YouTube",
-    alarm_hint: "Short beep when the countdown ends.",
-    alarm_dial_aria: "Duration",
-    alarm_lab_h: "Hour",
-    alarm_lab_m: "Min",
-    alarm_lab_s: "Sec",
-    alarm_go: "Start",
-    alarm_stop: "Stop",
-    alarm_step_h_dec: "Decrease hour",
-    alarm_step_h_inc: "Increase hour",
-    alarm_step_m_dec: "Decrease minute",
-    alarm_step_m_inc: "Increase minute",
-    alarm_step_s_dec: "Decrease second",
-    alarm_step_s_inc: "Increase second",
-    alarm_load_err: "Alarm UI could not be loaded.",
-  };
+	function resolveLangFileUrl(lang) {
+		// languagesPath may be absolute ('/languages/') or relative ('languages/' or './languages/')
+		try {
+			// ensure trailing slash
+			let base = languagesPath;
+			if (!base.endsWith('/')) base += '/';
+			// Use document.baseURI as base so paths work when site is served from a subpath
+			return new URL(`${lang}.json`, new URL(base, document.baseURI)).href;
+		} catch (e) {
+			return `${languagesPath}${lang}.json`;
+		}
+	}
 
-  // Populate initial BUNDLES with fallback EN
-  BUNDLES.en = EN_FALLBACK;
+	async function load(lang) {
+		if (!lang) lang = defaultLang;
+		if (cache[lang]) return cache[lang];
+		try {
+			const url = resolveLangFileUrl(lang);
+			const res = await fetch(url, { cache: 'no-store' });
+			if (!res.ok) throw new Error(`Failed to load ${lang}`);
+			const text = await res.text();
+			let json = {};
+			try { json = JSON.parse(text); } catch (e) { console.warn('i18n: invalid json for', lang); }
+			cache[lang] = json;
+			cacheRaw[lang] = text;
+			return json;
+		} catch (err) {
+			console.warn('i18n: load error', err);
+			cache[lang] = {};
+			return cache[lang];
+		}
+	}
 
-  /**
-   * Dynamically load language JSON files from languages/ directory
-   * If loading fails, BUNDLES.en already contains the fallback
-   */
-  async function loadLanguages() {
-    const langCodes = LANGS.map((l) => l.code);
-    for (const code of langCodes) {
-      try {
-        const response = await fetch(`./languages/${code}.json`);
-        if (response.ok) {
-          const data = await response.json();
-          BUNDLES[code] = data;
-        }
-      } catch (err) {
-        // Silently fail - use fallback (EN_FALLBACK for all languages)
-        if (!BUNDLES[code]) {
-          BUNDLES[code] = { ...EN_FALLBACK };
-        }
-      }
-    }
-  }
+	// Force reload a language (clear cache and re-fetch). Returns the loaded translations.
+	async function reload(lang) {
+		if (!lang) lang = currentLang || defaultLang;
+		cache[lang] = undefined;
+		cacheRaw[lang] = undefined;
+		return await load(lang);
+	}
 
-  let current = "en";
+	async function _checkLangChange(lang) {
+		try {
+			const url = resolveLangFileUrl(lang);
+			const res = await fetch(url, { cache: 'no-store' });
+			if (!res.ok) return false;
+			const text = await res.text();
+			if (cacheRaw[lang] !== text) {
+				// update cache and notify
+				let json = {};
+				try { json = JSON.parse(text); } catch (e) { console.warn('i18n: invalid json on change for', lang); }
+				cache[lang] = json;
+				cacheRaw[lang] = text;
+				return true;
+			}
+		} catch (e) {}
+		return false;
+	}
 
-  function normalize(code) {
-    const c = String(code || "").toLowerCase();
-    return LANGS.some((L) => L.code === c) ? c : "en";
-  }
+	async function startWatching(options = {}) {
+		_stopWatching();
+		_watchInterval = Number(options.interval) || _watchInterval;
+		const langs = options.langs || null; // null => watch currentLang
+		_watchTimer = setInterval(async () => {
+			const toCheck = langs || [currentLang || defaultLang];
+			let changed = false;
+			for (const l of toCheck) {
+				if (!l) continue;
+				const ok = await _checkLangChange(l);
+				if (ok) changed = true;
+			}
+			if (changed) {
+				try { await translatePage(); } catch (_) {}
+				try { window.dispatchEvent(new Event('gnuchanos-locale')); } catch (_) {}
+			}
+		}, _watchInterval);
+		return true;
+	}
 
-  function getLocale() {
-    return current;
-  }
+	function _stopWatching() {
+		if (_watchTimer) { clearInterval(_watchTimer); _watchTimer = null; }
+	}
 
-  function T(key, vars) {
-    const b = BUNDLES[current] || BUNDLES.en;
-    const fb = BUNDLES.en;
-    let s = b[key] ?? fb[key] ?? key;
-    if (vars && typeof s === "string") {
-      Object.keys(vars).forEach((k) => {
-        s = s.split("{{" + k + "}}").join(String(vars[k]));
-      });
-    }
-    return s;
-  }
+	function stopWatching() { _stopWatching(); }
 
-  function applyDom() {
-    document.querySelectorAll("[data-i18n]").forEach((el) => {
-      const key = el.getAttribute("data-i18n");
-      if (!key) return;
-      const v = T(key);
-      if (el instanceof HTMLInputElement && el.type !== "hidden") {
-        if (el.type === "search" || el.type === "text" || el.type === "url") {
-          el.placeholder = v;
-        }
-      } else if (el instanceof HTMLTextAreaElement) {
-        el.placeholder = v;
-      } else {
-        el.textContent = v;
-      }
-    });
-    document.querySelectorAll("[data-i18n-title]").forEach((el) => {
-      const key = el.getAttribute("data-i18n-title");
-      if (key) el.title = T(key);
-    });
-    document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
-      const key = el.getAttribute("data-i18n-aria");
-      if (key) el.setAttribute("aria-label", T(key));
-    });
-    document.querySelectorAll("[data-i18n-value]").forEach((el) => {
-      const key = el.getAttribute("data-i18n-value");
-      if (key && "value" in el) el.value = T(key);
-    });
 
-    const shMap = [
-      ["pulse", "sh_pulse"],
-      ["music", "sh_music"],
-      ["library", "sh_library"],
-      ["wall", "sh_wall"],
-      ["editor", "sh_editor"],
-      ["calc", "sh_calc"],
-      ["alarm", "sh_alarm"],
-      ["timer", "sh_timer"],
-    ];
-    shMap.forEach(([id, k]) => {
-      const row = document.querySelector(`#shortcuts-list li[data-app="${id}"] .shortcut-btn`);
-      if (row) row.textContent = T(k);
-    });
+	function interpolate(str, vars) {
+		if (!vars) return str;
+		return str.replace(/{{\s*([\w.]+)\s*}}/g, (m, key) => {
+			const parts = key.split('.');
+			let v = vars;
+			for (const p of parts) {
+				if (v == null) return m;
+				v = v[p];
+			}
+			return (v == null) ? m : v;
+		});
+	}
 
-    const sel = document.getElementById("lang-select");
-    if (sel) sel.value = current;
+	function lookup(translations, key) {
+		if (!translations) return undefined;
+		const parts = key.split('.');
+		let v = translations;
+		for (const p of parts) {
+			v = v == null ? undefined : v[p];
+		}
+		return v;
+	}
 
-    document.documentElement.lang = current === "zh" ? "zh-CN" : current;
-    document.documentElement.dir = current === "ar" ? "rtl" : "ltr";
+	async function t(key, vars) {
+		const lang = currentLang || getBrowserLang() || defaultLang;
+		const translations = await load(lang);
+		const value = lookup(translations, key);
+		if (value == null) {
+			if (lang !== defaultLang) {
+				const def = await load(defaultLang);
+				const dv = lookup(def, key);
+				if (dv != null) {
+					if (typeof dv === 'string') return interpolate(dv, vars);
+					return JSON.stringify(dv);
+				}
+			}
+			return key;
+		}
+		if (typeof value === 'string') return interpolate(value, vars);
+		return JSON.stringify(value);
+	}
 
-    if (typeof window.__gnuchanosRefreshWinTitles === "function") {
-      window.__gnuchanosRefreshWinTitles();
-    }
+	async function setLang(lang) {
+		if (!lang) return;
+		currentLang = lang;
+		setDocumentLang(currentLang);
+		await load(lang);
+		listeners.forEach(cb => {
+			try { cb(lang); } catch (e) { console.error(e); }
+		});
+		await translatePage();
+		// Dispatch a global locale event for other parts of the app to react to
+		try { window.dispatchEvent(new Event('gnuchanos-locale')); } catch (_) {}
+		// Call known refresh hooks if present
+		try { if (typeof window.__gnuchanosRefreshWinTitles === 'function') window.__gnuchanosRefreshWinTitles(); } catch (_) {}
+		try { if (typeof window.__gnuchanosRefreshBooksLocale === 'function') window.__gnuchanosRefreshBooksLocale(); } catch (_) {}
+	}
 
-    document.querySelectorAll("[data-gchu-frame]").forEach((el) => {
-      el._gchuLibRefreshLocale?.();
-      el._gchuWallRefreshLocale?.();
-      el._gchuMusicRefreshLocale?.();
-      el._gchuAlarmRefreshLocale?.();
-      el._gchuTimerRefreshLocale?.();
-      el._gchuPulseRefreshLocale?.();
-      el._gchuEditorRefreshLocale?.();
-      el._gchuCalcRefreshLocale?.();
-    });
-  }
+	function setDocumentLang(lang) {
+		if (typeof document !== 'undefined' && document.documentElement) {
+			document.documentElement.lang = lang || defaultLang;
+		}
+	}
 
-  function setLocale(code, opts) {
-    const next = normalize(code);
-    const prev = current;
-    current = next;
-    try {
-      localStorage.setItem(LS, next);
-    } catch {
-      /* ignore */
-    }
-    applyDom();
-    if (!opts?.silent && prev !== next) {
-      window.dispatchEvent(new CustomEvent("gnuchanos-locale", { detail: { locale: next } }));
-    }
-  }
+	function getLang() { return currentLang || defaultLang; }
 
-  function readStoredLocale() {
-    try {
-      current = normalize(localStorage.getItem(LS) || "en");
-    } catch {
-      current = "en";
-    }
-  }
+	function onLangChanged(cb) { listeners.add(cb); return () => listeners.delete(cb); }
 
-  function bootLangSelect() {
-    const sel = document.getElementById("lang-select");
-    if (sel && sel.options.length === 0) {
-      LANGS.forEach(({ code, label }) => {
-        const o = document.createElement("option");
-        o.value = code;
-        o.textContent = label;
-        sel.appendChild(o);
-      });
-    }
-    if (sel) sel.value = current;
-    applyDom();
-    if (sel && !sel.dataset.gchuLangBound) {
-      sel.dataset.gchuLangBound = "1";
-      sel.addEventListener("change", () => setLocale(sel.value));
-    }
-  }
+	// Find elements and translate them. Attributes supported:
+	// data-i18n -> element.textContent
+	// data-i18n-html -> element.innerHTML
+	// data-i18n-placeholder -> element.placeholder
+	// data-i18n-title -> element.title
+	async function translatePage(root=document) {
+		const nodes = Array.from(root.querySelectorAll('[data-i18n], [data-i18n-html], [data-i18n-placeholder], [data-i18n-title]'));
+		await Promise.all(nodes.map(async el => {
+			if (el.dataset.i18n != null) {
+				const key = el.dataset.i18n;
+				const txt = await t(key, parseVars(el.dataset.i18nVars));
+				if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') el.value = txt; else el.textContent = txt;
+			}
+			if (el.dataset.i18nHtml != null) {
+				const key = el.dataset.i18nHtml;
+				el.innerHTML = await t(key, parseVars(el.dataset.i18nVars));
+			}
+			if (el.dataset.i18nPlaceholder != null) {
+				const key = el.dataset.i18nPlaceholder;
+				el.placeholder = await t(key, parseVars(el.dataset.i18nVars));
+			}
+			if (el.dataset.i18nTitle != null) {
+				const key = el.dataset.i18nTitle;
+				el.title = await t(key, parseVars(el.dataset.i18nVars));
+			}
+		}));
+	}
 
-  window.__gnuchanosGetLocale = getLocale;
-  window.__gnuchanosT = T;
-  window.__gnuchanosSetLocale = setLocale;
-  window.__gnuchanosClockLocale = () => CLOCK_LOCALE[current] || "en-GB";
+	function parseVars(raw) {
+		if (!raw) return undefined;
+		try { return JSON.parse(raw); } catch (_) { return undefined; }
+	}
 
-  // Load JSON language files, then initialize UI
-  loadLanguages().then(() => {
-    readStoredLocale();
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", bootLangSelect);
-    } else {
-      bootLangSelect();
-    }
-  });
+	// Synchronous lookup used by legacy code (window.__gnuchanosT)
+	function syncT(key, vars) {
+		try {
+			const lang = currentLang || defaultLang;
+			const translations = cache[lang] || {};
+			const value = lookup(translations, key);
+			if (value == null) {
+				// fallback to default lang from cache if available
+				if (lang !== defaultLang && cache[defaultLang]) {
+					const dv = lookup(cache[defaultLang], key);
+					if (dv != null) return typeof dv === 'string' ? interpolate(dv, vars) : String(dv);
+				}
+				return null;
+			}
+			if (typeof value === 'string') return interpolate(value, vars);
+			return String(value);
+		} catch (e) {
+			console.error('i18n syncT error', e);
+			return null;
+		}
+	}
+
+	// Map of language code -> display name (native where feasible)
+	const languageNames = {
+		en: 'English', es: 'Español', fr: 'Français', de: 'Deutsch', it: 'Italiano', pt: 'Português', ru: 'Русский', zh: '中文', ja: '日本語', ko: '한국어', tr: 'Türkçe', ar: 'العربية'
+	};
+
+	// Try to build available languages list. Strategy:
+	// 1) If opts.list (passed to attachLangSelector) provided, use it.
+	// 2) Try to fetch /languages/manifest.json or /languages/list.json if exists.
+	// 3) Fall back to probing a common set of codes by attempting to fetch each file.
+	async function getAvailableLangs(fallbackList) {
+		const manifestUrls = ['list.json', 'manifest.json'];
+		for (const name of manifestUrls) {
+			try {
+				const url = (function() {
+					try { return new URL(name, new URL(languagesPath.endsWith('/') ? languagesPath : languagesPath + '/', document.baseURI)).href; } catch (_) { return languagesPath + name; }
+				})();
+				const res = await fetch(url, { cache: 'no-store' });
+				if (res.ok) {
+					const json = await res.json();
+					if (Array.isArray(json)) return json;
+					if (Array.isArray(json.languages)) return json.languages;
+				}
+			} catch (_) {}
+		}
+
+		const probe = fallbackList && fallbackList.length ? fallbackList : Object.keys(languageNames);
+		const available = [];
+		await Promise.all(probe.map(async code => {
+			try {
+				const url = resolveLangFileUrl(code);
+				const res = await fetch(url, { method: 'HEAD', cache: 'no-store' });
+				if (res && (res.ok || res.type === 'opaque')) {
+					available.push(code);
+					return;
+				}
+			} catch (e) {
+				// ignore and try GET below
+			}
+			try {
+				const url2 = resolveLangFileUrl(code);
+				const res2 = await fetch(url2, { cache: 'no-store' });
+				if (res2.ok) available.push(code);
+			} catch (_) {}
+		}));
+		return available;
+	}
+
+	// Populate a <select> with languages and wire change events.
+	// selector: DOM selector string or element. options: { list, showNativeNames }
+	async function attachLangSelector(selector, options = {}) {
+		if (!selector) return;
+		const el = (typeof selector === 'string') ? document.querySelector(selector) : selector;
+		if (!el) return;
+		const list = options.list || await getAvailableLangs(options.fallback);
+		// clear
+		el.innerHTML = '';
+		list.forEach(code => {
+			const opt = document.createElement('option');
+			opt.value = code;
+			opt.textContent = options.showNativeNames ? (languageNames[code] || code) : (languageNames[code] || code);
+			el.appendChild(opt);
+		});
+		// set current
+		const cur = getLang();
+		if (cur) el.value = cur;
+		// on change
+		el.addEventListener('change', async (e) => {
+			const val = e.target.value;
+			await setLang(val);
+			// update aria label if data-i18n-aria is present
+			const ariaKey = el.dataset.i18nAria || el.getAttribute('data-i18n-aria');
+			if (ariaKey) {
+				const label = await t(ariaKey);
+				el.setAttribute('aria-label', label);
+			}
+		});
+		// set aria initially
+		const ariaKey = el.dataset.i18nAria || el.getAttribute('data-i18n-aria');
+		if (ariaKey) {
+			t(ariaKey).then(label => el.setAttribute('aria-label', label)).catch(() => {});
+		}
+		return el;
+	}
+
+	async function init(opts = {}) {
+		if (opts.defaultLang) defaultLang = opts.defaultLang;
+		if (opts.path) languagesPath = opts.path;
+		const start = opts.startLang || getBrowserLang() || defaultLang;
+		currentLang = start;
+		setDocumentLang(currentLang);
+		if (currentLang !== defaultLang) {
+			await Promise.all([load(defaultLang), load(currentLang)]);
+		} else {
+			await load(currentLang);
+		}
+		// auto-translate on init
+		await translatePage();
+		// expose a synchronous translation function for legacy scripts
+		try { window.__gnuchanosT = syncT; } catch (_) {}
+		// auto-attach language selector if present
+		try {
+			if (typeof document !== 'undefined') {
+				const sel = document.querySelector('#lang-select');
+				if (sel) attachLangSelector(sel, { showNativeNames: true }).catch(() => {});
+			}
+		} catch (_) {}
+		// notify listeners that locale is ready
+		try { window.dispatchEvent(new Event('gnuchanos-locale')); } catch (_) {}
+		return { lang: currentLang };
+	}
+
+	const api = { init, t, setLang, getLang, onLangChanged, translatePage, load, getAvailableLangs, attachLangSelector, reload, startWatching, stopWatching };
+	try {
+		if (typeof window !== 'undefined') {
+			window.i18n = api;
+			window.__gnuchanosT = syncT;
+		}
+	} catch (_) {}
+	// Auto-init in background: attempt to load default/current language
+	(async () => {
+		try { await api.init(); } catch (_) {}
+	})();
+	return api;
 })();
+
+

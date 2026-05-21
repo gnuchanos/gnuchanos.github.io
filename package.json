@@ -15,7 +15,8 @@
     "sim": "node dist/demo/run-sim.js",
     "sim:ts": "tsx src/demo/run-sim.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "gnuchanos:state": "node scripts/gen-gnuchanos.mjs"
+    "gnuchanos:state": "node scripts/gen-gnuchanos.mjs",
+    "validate:books-langs": "node scripts/validate-books-langs.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
