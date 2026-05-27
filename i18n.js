@@ -7,7 +7,7 @@
 const i18n = (() => {
 	let currentLang = null;
 	let defaultLang = 'en';
-	let languagesPath = '/languages/';
+	let languagesPath = 'languages/';
 	const cache = {};
 	const cacheRaw = {}; // raw JSON text per lang, used for change detection in watch mode
 	let _watchTimer = null;
@@ -20,14 +20,26 @@ const i18n = (() => {
 		return nav.split('-')[0];
 	}
 
+	function getAppBaseUrl() {
+		const baseUrl = new URL(document.baseURI);
+		let pathname = baseUrl.pathname;
+		if (!pathname.endsWith('/')) {
+			const lastSegment = pathname.substring(pathname.lastIndexOf('/') + 1);
+			if (!lastSegment.includes('.')) pathname += '/';
+			else pathname = pathname.substring(0, pathname.lastIndexOf('/') + 1);
+		}
+		return new URL(pathname, baseUrl.origin).href;
+	}
+
 	function resolveLangFileUrl(lang) {
 		// languagesPath may be absolute ('/languages/') or relative ('languages/' or './languages/')
 		try {
-			// ensure trailing slash
 			let base = languagesPath;
 			if (!base.endsWith('/')) base += '/';
-			// Use document.baseURI as base so paths work when site is served from a subpath
-			return new URL(`${lang}.json`, new URL(base, document.baseURI)).href;
+			if (base.startsWith('/')) {
+				return new URL(`${lang}.json`, new URL(base, document.location.origin)).href;
+			}
+			return new URL(`${base}${lang}.json`, getAppBaseUrl()).href;
 		} catch (e) {
 			return `${languagesPath}${lang}.json`;
 		}
