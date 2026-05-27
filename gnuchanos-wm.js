@@ -670,6 +670,9 @@
           const box = doc.getElementById("welcome-content");
           const inner = box ? box.innerHTML : doc.body.innerHTML;
           frameRoot.innerHTML = `<article class="gchu-welcome-body mono">${inner}</article>`;
+          if (window.i18n && typeof window.i18n.translatePage === "function") {
+            window.i18n.translatePage(frameRoot).catch(() => {});
+          }
         })
         .catch(() => {
           const errMsg =

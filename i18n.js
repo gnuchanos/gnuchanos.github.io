@@ -316,7 +316,7 @@ const i18n = (() => {
 	async function init(opts = {}) {
 		if (opts.defaultLang) defaultLang = opts.defaultLang;
 		if (opts.path) languagesPath = opts.path;
-		const start = opts.startLang || getBrowserLang() || defaultLang;
+		const start = (typeof opts.startLang !== 'undefined' ? opts.startLang : (opts.useBrowserLang ? getBrowserLang() : null)) || defaultLang;
 		currentLang = start;
 		setDocumentLang(currentLang);
 		if (currentLang !== defaultLang) {
