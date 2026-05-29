@@ -28,6 +28,7 @@ body {
   font-family: var(--font-mono);
   font-size: 14px;
   line-height: 1.45;
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -275,6 +276,7 @@ body {
   z-index: 1;
   border-radius: 12px;
   padding: 0.85rem 1.1rem 1rem;
+  width: 22rem;
   max-width: 22rem;
   flex-shrink: 0;
   align-self: flex-start;
@@ -334,6 +336,9 @@ body {
   color: var(--lavender-soft);
   text-decoration: underline;
   text-underline-offset: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .shortcut-btn:hover {
