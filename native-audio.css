@@ -1,0 +1,143 @@
+/* X11 scrollbars use the application's own palette. GTK-based applications
+   retain their rounded scale troughs and handles. */
+.client, .client * {
+  scrollbar-color: var(--accent) var(--panel);
+  scrollbar-width: thin;
+}
+@supports selector(::-webkit-scrollbar) {
+  .client, .client * { scrollbar-color: auto; scrollbar-width: auto; }
+  .client ::-webkit-scrollbar, .client::-webkit-scrollbar { width: 10px; height: 10px; }
+  .client ::-webkit-scrollbar-track, .client::-webkit-scrollbar-track {
+    background: var(--back); border: 1px solid var(--edge);
+  }
+  .client ::-webkit-scrollbar-thumb, .client::-webkit-scrollbar-thumb {
+    background: var(--accent); border: 2px solid var(--panel); border-radius: 0;
+    box-shadow: inset 1px 1px var(--text), inset -1px -1px var(--edge);
+    min-height: 20px; min-width: 20px;
+  }
+  .client ::-webkit-scrollbar-corner { background: var(--panel); }
+}
+.ga-sound, .ga-record { width: 100%; height: 100%; min-height: 0; color: var(--text); background: var(--back); }
+.ga-sound { position: relative; overflow: auto; font: 14px/1.3 monospace; min-height: 640px; }
+.ga-sound-title {
+  display: flex; align-items: center; gap: 18px; height: 62px; padding: 0 38px;
+}
+.ga-sound-title strong { font-weight: normal; }
+.ga-sound-title span, .ga-volume-text, .ga-mute-row span, .ga-sound-hint, .ga-sound-status-text span:first-child { color: var(--muted); }
+.ga-sound-panel {
+  height: 230px; margin: 0 36px 16px; padding: 12px 16px;
+  background: var(--panel); border: 1px solid var(--edge);
+  box-shadow: inset 1px 1px var(--text), inset -1px -1px var(--edge);
+}
+.ga-sound-panel-title { color: var(--accent); height: 36px; }
+.ga-device-row { display: flex; align-items: center; gap: 8px; height: 40px; }
+.ga-device-row button:first-child, .ga-device-row button:nth-child(3) { width: 40px; height: 40px; padding: 0; }
+.ga-device-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: 6px; }
+.ga-device-row button:last-child { width: 188px; height: 40px; }
+.ga-sound button {
+  background: var(--edge); color: var(--text); border: 1px solid var(--edge); border-radius: 0;
+  box-shadow: inset 1px 1px var(--text), inset -1px -1px var(--edge);
+}
+.ga-sound button.pressed { background: var(--accent); color: var(--back); }
+.ga-volume-text { margin: 24px 4px 12px; }
+.ga-mute-row { display: flex; align-items: center; gap: 16px; margin-top: 12px; }
+.ga-mute-row button { width: 170px; height: 42px; }
+.ga-sound-status-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin: 0 36px; min-height: 64px; padding: 6px 16px; background: var(--panel);
+}
+.ga-sound-status-text { display: flex; flex-direction: column; gap: 3px; }
+.ga-sound-status-row button { width: 138px; height: 36px; }
+.ga-sound-hint { margin: 8px 38px; font-size: 12px; }
+.ga-range, .client input[type=range] {
+  appearance: none; -webkit-appearance: none; display: block; padding: 0; border: 0;
+  background: transparent; box-shadow: none; cursor: pointer; height: 22px;
+  --range-fill: 50%;
+}
+.ga-range::-webkit-slider-runnable-track, .client input[type=range]::-webkit-slider-runnable-track {
+  height: 8px; border: 1px solid var(--edge);
+  background: linear-gradient(to right,var(--accent) 0 var(--range-fill),var(--back) var(--range-fill) 100%);
+}
+.ga-range::-webkit-slider-thumb, .client input[type=range]::-webkit-slider-thumb {
+  appearance: none; -webkit-appearance: none; width: 8px; height: 16px; margin-top: -5px;
+  background: var(--text); border: 1px solid var(--edge); border-radius: 0;
+}
+.ga-range::-moz-range-track, .client input[type=range]::-moz-range-track {
+  height: 8px; border: 1px solid var(--edge);
+  background: linear-gradient(to right,var(--accent) 0 var(--range-fill),var(--back) var(--range-fill) 100%);
+}
+.ga-range::-moz-range-thumb, .client input[type=range]::-moz-range-thumb {
+  width: 8px; height: 16px; border: 1px solid var(--edge); border-radius: 0; background: var(--text);
+}
+.gn-player-volume input::-webkit-slider-runnable-track, .gn-player-seek::-webkit-slider-runnable-track {
+  height: 14px; border: 2px inset var(--edge);
+}
+.gn-player-volume input::-webkit-slider-thumb, .gn-player-seek::-webkit-slider-thumb { margin-top: -3px; }
+.gn-player audio[hidden] { display: none !important; }
+.ga-record {
+  display: flex; flex-direction: column; gap: 6px; padding: 8px; overflow: auto;
+  font: 14px/1.3 "DejaVu Sans",Arial,sans-serif;
+}
+.ga-frame {
+  border: 1px solid var(--edge); border-radius: 4px; background: var(--panel);
+  margin: 0; min-width: 0; padding: 8px;
+}
+.ga-frame legend { color: var(--muted); padding: 0 5px; font-weight: 600; }
+.ga-record button, .ga-record select, .ga-record input:not([type=range]) {
+  background: var(--field); color: var(--text); border: 1px solid var(--edge);
+  border-radius: 6px; padding: 6px 12px; box-shadow: none; min-height: 32px;
+}
+.ga-record button:hover { background: var(--selection, var(--field)); }
+.ga-record .ga-record-button, .ga-record button[aria-pressed=true] {
+  background: var(--accent); color: var(--back); font-weight: bold;
+}
+.ga-record-grid {
+  display: grid; grid-template-columns: max-content minmax(90px,1fr) max-content minmax(90px,1fr) auto;
+  align-items: center; gap: 5px 8px;
+}
+.ga-record-grid > :nth-child(1) { grid-column: 1; }
+.ga-record-grid > :nth-child(2) { grid-column: 2 / 5; }
+.ga-record-grid > :nth-child(3) { grid-column: 5; }
+.ga-record-gain { grid-column: 2 / 6; display: flex; align-items: center; gap: 8px; }
+.ga-gtk-slider { flex: 1; min-width: 50px; }
+.ga-gtk-slider::-webkit-slider-runnable-track { height: 8px; border-radius: 7px; }
+.ga-gtk-slider::-webkit-slider-thumb {
+  width: 18px; height: 18px; border-radius: 50%; margin-top: -6px; background: var(--accent);
+}
+.ga-gtk-slider::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--accent); }
+.ga-record-row { display: flex; align-items: center; gap: 8px; }
+.ga-record-row + .ga-record-row { margin-top: 10px; }
+.ga-record-row input:not([type=range]) { flex: 1; min-width: 0; }
+.ga-record-duration { margin-left: auto; min-width: 76px; text-align: center; }
+.ga-meter-label { min-width: 100px; }
+.ga-meter {
+  position: relative; flex: 1; height: 22px; border: 1px solid var(--edge);
+  background: var(--back); border-radius: 7px; overflow: hidden; text-align: center;
+}
+.ga-meter i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--accent); border-radius: 6px; }
+.ga-meter span { position: relative; color: var(--text); }
+.ga-wave { display: block; width: 100%; height: 96px; background: var(--back); }
+.ga-record > .ga-frame:nth-child(5) { flex: 1; min-height: 120px; display: flex; flex-direction: column; gap: 6px; }
+.ga-record-list { min-height: 96px; flex: 1; overflow: auto; background: var(--field); border: 1px solid var(--edge); }
+.ga-record-list .ga-record-item { display: block; text-align: left; width: 100%; border: 0; border-radius: 0; background: transparent; }
+.ga-record-list .ga-record-item.selected { background: var(--selection, var(--field)); border-left: 3px solid var(--accent); }
+.ga-record-status { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+@media(max-width:600px) {
+  .ga-record-grid { grid-template-columns: max-content minmax(60px,1fr) max-content minmax(60px,1fr) auto; gap: 4px; }
+  .ga-sound-panel, .ga-sound-status-row { margin-left: 12px; margin-right: 12px; }
+  .ga-mute-row span { font-size: 11px; }
+}
+.ga-record-grid > :nth-child(4) { grid-column:1; grid-row:2; }
+.ga-record-grid > :nth-child(5) { grid-column:2; grid-row:2; }
+.ga-record-grid > :nth-child(6) { grid-column:3; grid-row:2; }
+.ga-record-grid > :nth-child(7) { grid-column:4 / 6; grid-row:2; }
+.ga-record-grid > :nth-child(8) { grid-column:1; grid-row:3; }
+.ga-record-grid > :nth-child(9) { grid-column:2; grid-row:3; }
+.ga-record-grid > :nth-child(10) { grid-column:3; grid-row:3; }
+.ga-record-grid > :nth-child(11) { grid-column:4 / 6; grid-row:3; }
+.ga-record-grid > :nth-child(12) { grid-column:1; grid-row:4; }
+.ga-record-grid > :nth-child(13) { grid-row:4; }
+.gn-player-footer { align-items: center; flex-wrap: wrap; }
+.gn-player-footer button { height: 36px; min-width: 60px; border-radius: 0; background: var(--panel); }
+.gn-player-footer button.gn-lit { background: var(--accent); color: var(--back); }
+.gn-player-hint { flex: 1; min-width: 100px; padding: 8px; color: var(--muted); border: 1px inset var(--edge); font-size: 12px; }

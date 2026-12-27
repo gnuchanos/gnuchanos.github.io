@@ -1,0 +1,106 @@
+/* GRUB theme.txt, GnuChanPlymouth draw_frame, and GnuChanDM dm_login.c. */
+#overlay.boot-screen {
+  display: block; position: absolute; inset: 0; z-index: 900;
+  overflow: hidden; color: #e0c3fc; user-select: none;
+}
+#overlay.boot-screen[hidden] { display: none !important; }
+.boot-grub { background: #1c0532 url("./assets/boot/background.png") center / 100% 100% no-repeat !important; font: 16px/1.3 monospace; }
+.boot-grub-menu {
+  position: absolute; left: 18%; top: 20%; width: 64%; height: 58%;
+  padding: 8px; overflow: auto;
+  background: rgba(28,5,50,.72); border: 1px solid #6d28d9;
+  box-shadow: inset 0 0 0 3px rgba(168,85,247,.15);
+}
+.boot-grub .boot-grub-entry {
+  display: flex; align-items: center; gap: 12px; width: 100%; height: 44px;
+  margin-bottom: 2px; padding: 0 8px; text-align: left; color: #ead7ff;
+  border: 1px solid transparent; background: transparent; box-shadow: none; font: inherit;
+}
+.boot-grub-entry img { width: 28px; height: 28px; image-rendering: auto; }
+.boot-grub .boot-grub-entry.current { background: rgba(126,45,185,.72); border-color: #a855f7; color: white; }
+.boot-grub-progress {
+  position: absolute; left: 18%; top: 84%; width: 64%; height: 18px;
+  border: 1px solid #6d28d9; background: #180a22; overflow: hidden; text-align: center;
+}
+.boot-grub-fill { position: absolute; inset: 0 auto 0 0; background: #a855f7; opacity: .65; }
+.boot-grub-count { position: relative; color: #f3e8ff; font-size: 12px; }
+.boot-grub-hint { position: absolute; bottom: 4px; width: 100%; text-align: center; color: #b78ed6; font-size: 13px; }
+.boot-plymouth { background: #1c0532 url("./assets/boot/background.png") center / 100% 100% no-repeat !important; }
+.boot-plymouth-logo {
+  position: absolute; left: 50%; top: 39%; transform: translate(-50%,-50%);
+  width: min(42vw, 42vh); height: 36vh; object-fit: contain;
+}
+.boot-plymouth-bar {
+  position: absolute; left: 50%; top: 72%; transform: translate(-50%,-50%);
+  display: flex; gap: clamp(3px, .64vw, 7px);
+}
+.boot-plymouth-bar i { display: block; width: clamp(8px, 1.92vw, 20px); height: clamp(6px, 1vh, 14px); }
+.boot-dm { background: #1a0b2e !important; font: 14px Helvetica, Arial, sans-serif; }
+.boot-dm-title {
+  position: absolute; left: 0; right: 0; top: calc(50% - 168px); margin: 0;
+  text-align: center; color: #e0c3fc; font: bold 28px Helvetica, Arial, sans-serif;
+}
+.boot-dm-panel {
+  position: absolute; left: 50%; top: calc(50% - 32px); transform: translate(-50%,-50%);
+  width: min(420px, calc(100% - 32px)); height: 188px;
+  display: flex; flex-direction: column; gap: 12px; padding: 16px;
+  background: #32143f; border: 1px solid #7b2cbf;
+  box-shadow: inset 1px 1px #9d7bba, inset -1px -1px #1a0b2e;
+}
+.boot-dm-field, .boot-dm-session {
+  display: flex; align-items: center; gap: 10px; height: 40px;
+  border: 1px solid #7b2cbf; background: #241033; padding: 0 10px;
+  box-shadow: inset 1px 1px #1a0b2e, inset -1px -1px #7b2cbf;
+}
+.boot-dm-field:focus-within { border: 2px solid #c77dff; padding: 0 9px; }
+.boot-dm-field span, .boot-dm-session span:first-child { color: #9d7bba; font: 14px Helvetica,Arial,sans-serif; }
+.boot-dm-field input {
+  flex: 1; min-width: 0; height: 36px; background: transparent; border: 0;
+  color: #e0c3fc; padding: 0; outline: 0; font: 18px Helvetica,Arial,sans-serif;
+}
+.boot-dm .boot-dm-sign, .boot-dm-power button {
+  height: 40px; background: #7b2cbf; border: 1px solid #7b2cbf; color: #e0c3fc;
+  box-shadow: inset 1px 1px #9d7bba, inset -1px -1px #1a0b2e; font: 14px Helvetica,Arial,sans-serif;
+}
+.boot-dm .boot-dm-sign:focus, .boot-dm .boot-dm-sign:hover { background: #c77dff; }
+.boot-dm-message {
+  position: absolute; top: calc(50% + 74px); left: 0; right: 0;
+  text-align: center; color: #9d7bba; font-size: 14px;
+}
+.boot-dm-message.error { color: #ff5d8f; }
+.boot-dm-bottom {
+  position: absolute; bottom: 16px; left: 16px; right: 16px; display: flex;
+  justify-content: space-between; gap: 12px; align-items: center;
+}
+.boot-dm-session-wrap { position: relative; }
+.boot-dm .boot-dm-session { width: 220px; max-width: 40vw; color: #e0c3fc; }
+.boot-dm-session i { margin-left: auto; color: #c77dff; font-style: normal; }
+.boot-dm-sessions { position: absolute; bottom: 40px; left: 0; width: 100%; border: 1px solid #c77dff; }
+.boot-dm-sessions button { width: 100%; text-align: left; height: 32px; background: #32143f; }
+.boot-dm-power { display: flex; gap: 12px; }
+.boot-dm-power button { width: min(150px, 20vw); padding: 0 4px; }
+.boot-off { background: #101010 !important; display: grid !important; place-items: center; }
+.boot-off[hidden] { display: none !important; }
+@media(max-height:420px) {
+  .boot-dm-title { top: 6px; font-size: 20px; }
+  .boot-dm-panel { top: 28px; transform: translateX(-50%); }
+  .boot-dm-message { top: 220px; }
+  .boot-dm-bottom { bottom: 6px; }
+}
+.boot-lock { background: #1a0b2e !important; font: 14px/1.4 monospace; }
+.boot-lock-panel {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  width: min(480px,calc(100% - 40px)); padding: 28px 40px;
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  background: #241033; border: 1px solid #7b2cbf;
+  box-shadow: inset 1px 1px #9d7bba, inset -1px -1px #1a0b2e;
+  color: #9d7bba;
+}
+.boot-lock-clock { color: #c77dff; }
+.boot-lock-input {
+  width: 100%; height: 32px; text-align: center; background: #241033;
+  border: 1px solid #c77dff; color: #e0c3fc;
+}
+.boot-lock-input.wrong, .boot-lock-status { color: #ff4d6d; }
+.boot-saver { background: #1a0b2e !important; cursor: none; }
+.boot-saver canvas { width: 100%; height: 100%; display: block; }

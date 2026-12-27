@@ -1,18 +1,21 @@
-# GNUCHANOS — Mimari özeti
+# GnuChanOS web desktop
 
-Statik site **depo kökünde** (`index.html`, `styles.css`, `main.js`, `shell-apps.js`, `gnuchanos-wm.js`, `gnuchanos.json`, `assets/`). GitHub Pages için kaynak: **branch `main`, klasör `/` (root)** — `docs/` kullanılmıyor.
+The desktop follows GnuChanWM's top bar, workspace buttons, right-click system menu,
+window frames, and GnuChanDock's pinned settings and terminal buttons. Program
+views use the layouts and controls of the corresponding native projects.
 
-## Katmanlar
+- Right-click the wallpaper to open the categorized system menu.
+- Alt+Enter opens GnuChanTerm. Alt+Tab switches windows.
+- Super+1 through Super+6 switch workspaces where the browser permits them.
+- Drag title bars, resize from the lower-right corner, or use the frame controls.
 
-1. **`main.js`** — Saat, status satırı, `gnuchanos.json` ile panel/launcher listesi, **Alt+1…4** grup, **Alt+Space** launcher.
-2. **`shell-apps.js`** — Modallar (Pulse, müzik, duvar kağıdı, editör, hesap, alarm, timer), `window.__gnuchanosOpenApp`, kısayol tıklamaları, hesap/müzik/ses parçaları.
-3. **`gnuchanos-wm.js`** — `#gnuchanos-desktop` içinde **sürüklenebilir / yeniden boyutlandırılabilir** pencereler (`gchu-window`).
-4. **`src/`** → `dist/` — TS çekirdek, IPC, WM simülasyonu; uzun vadede native compositor köprüsü.
+The wallpaper comes from GnuChanPlymouth's bg_my_games.png. Program icons come
+from the GnuchanPurple icon theme and the dock's own assets.
 
-## `gnuchanos.json`
+The web desktop is a browser demo. Disk, network, Bluetooth, package and session
+operations use local simulated state. Media recording and screen capture require
+browser permission and a secure context. External sites may refuse iframe
+embedding. Native X11, APT, Wine and GCL execution are unavailable here.
 
-Panel (`centerTitle`, `workspace`, `stats`) ve `launcher.items`. Güncellemek için: `npm run gnuchanos:state` (`scripts/gen-gnuchanos.mjs`).
-
-## Yerel sunucu
-
-- `python -m http.server` (kök dizinde) veya `npm run build && npm start` (`dist/web/serve.js` yalnızca izin verilen kök dosyalarını sunar).
+Run npm test, npm run build, or npm start. GitHub Pages can serve the repository
+root directly.

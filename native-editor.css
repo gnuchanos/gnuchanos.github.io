@@ -1,0 +1,28 @@
+.gn-editor { height: 100%; min-height: 0; width: 100%; padding: 8px; display: flex; flex-direction: column; gap: 8px; background: var(--back); color: var(--text); overflow: auto; }
+.gn-editor-head, .gn-edit-panel, .gn-edit-hint { border: 1px solid var(--edge); background: var(--panel); }
+.gn-editor-head { padding: 10px 14px; min-height: 48px; display: flex; align-items: center; color: var(--accent); }
+.gn-editor-head strong, .gn-edit-title { font-weight: normal; }
+.gn-editor-top { flex: 1; min-height: 180px; display: grid; grid-template-columns: minmax(210px,28%) minmax(180px,1fr) minmax(150px,22%); gap: 8px; }
+.gn-edit-panel { min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: auto; padding: 8px; gap: 8px; }
+.gn-edit-title { color: var(--accent); border-bottom: 1px solid var(--edge); padding-bottom: 6px; }
+.gn-edit-actions, .gn-edit-tabs, .gn-edit-property { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.client .gn-edit-button, .gn-edit-property input { border: 1px solid var(--edge); border-radius: 0; background: var(--field); color: var(--text); padding: 5px 8px; font: inherit; }
+.client .gn-edit-button:hover, .client .gn-edit-button.selected { border-color: var(--accent); color: var(--accent); }
+.gn-edit-assets, .gn-edit-inspector-body { display: flex; flex-direction: column; gap: 6px; overflow: auto; min-height: 0; }
+.gn-edit-asset { border: 1px solid var(--edge); background: var(--back); padding: 5px; display: flex; align-items: center; justify-content: space-between; cursor: grab; }
+.gn-edit-picture { background: #08070b; border: 1px solid var(--edge); position: relative; flex: 1; min-height: 80px; display: grid; place-items: center; }
+.gn-edit-video { width: 100%; height: 100%; position: absolute; object-fit: contain; }
+.gn-edit-empty { color: var(--muted); pointer-events: none; }
+.gn-edit-property { justify-content: space-between; }
+.gn-edit-property input { width: 90px; max-width: 100%; }
+.gn-editor > .gn-edit-panel { flex: 0 0 32%; min-height: 120px; }
+.gn-edit-ruler { color: var(--muted); font: 12px/1.5 monospace; white-space: pre; overflow: hidden; border-bottom: 1px solid var(--edge); }
+.gn-edit-lanes { display: flex; min-height: 42px; background: var(--back); border: 1px solid var(--edge); }
+.gn-edit-lane-label, .gn-edit-audio-lane { padding: 6px 10px; background: var(--field); color: var(--muted); border: 1px solid var(--edge); }
+.gn-edit-track { display: flex; align-items: stretch; flex: 1; gap: 3px; overflow: auto; padding: 3px; }
+.gn-edit-audio-lane { min-height: 28px; }
+.gn-edit-hint { color: var(--muted); padding: 6px 10px; }
+@media (max-width: 720px) {
+  .gn-editor-top { grid-template-columns: minmax(120px,1fr) minmax(140px,1fr); overflow: auto; }
+  .gn-editor-top > :last-child { grid-column: 1 / -1; }
+}
