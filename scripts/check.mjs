@@ -9,6 +9,15 @@ for (const name of ["settings-data.js", "settings-theme-data.js", "app-colors.js
 }
 const programs = context.window.GnuPrograms;
 assert.equal(programs.apps.length,27);
+assert.equal(new Set(programs.catalog.map(a => a.id)).size, programs.catalog.length);
+assert.equal(programs.catalog.filter(a => a.launchable).length, programs.apps.length);
+for (const id of ["dm", "plymouth", "wm", "lock", "saver"]) {
+  const component = programs.catalog.find(a => a.id === id);
+  assert.ok(component && !component.launchable && component.name, id);
+}
+for (const app of programs.apps) {
+  assert.ok(programs.catalog.some(a => a.id === app.id && a.name === app.name && a.launchable));
+}
 for (const id of ["dm", "plymouth", "wm", "lock", "saver"]) assert.ok(!programs.apps.some(a => a.id === id), id + " must be a system component");
 assert.equal(new Set(programs.apps.map(a=>a.id)).size,programs.apps.length);
 for (const app of programs.apps) {

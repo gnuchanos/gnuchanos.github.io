@@ -1611,6 +1611,16 @@
   }
   window.GnuPrograms = {
     apps: apps,
+    catalog: entries.map(function (entry) {
+      const app = apps.find(function (item) { return item.id === entry[0]; });
+      const systemNames = {dm:"GnuChan DM", plymouth:"GnuChan Plymouth",
+        wm:"GnuChan WM", lock:"GnuChan Lock Screen", saver:"GnuChan Screen Saver"};
+      return {
+        id: entry[0], name: app ? app.name : systemNames[entry[0]],
+        category: app ? app.category : "System component", icon: entry[3],
+        launchable: Boolean(app)
+      };
+    }),
     resolveApplication: resolveApplication,
     executables: executableNames,
     state: state,

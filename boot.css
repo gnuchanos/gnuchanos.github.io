@@ -104,3 +104,48 @@
 .boot-lock-input.wrong, .boot-lock-status { color: #ff4d6d; }
 .boot-saver { background: #1a0b2e !important; cursor: none; }
 .boot-saver canvas { width: 100%; height: 100%; display: block; }
+
+/* Display manager system information and keyboard shortcuts. */
+.boot-dm .boot-dm-info-button { width: min(150px, 24vw); }
+.boot-info-backdrop {
+  position: absolute; inset: 0; z-index: 2; display: grid; place-items: center;
+  padding: 12px; background: rgba(15, 5, 25, .72);
+}
+.boot-info-panel {
+  width: min(680px, 100%); max-height: 100%; display: flex; flex-direction: column;
+  background: #32143f; border: 1px solid #a855f7; color: #e0c3fc;
+  box-shadow: inset 1px 1px #9d7bba, inset -1px -1px #1a0b2e;
+  overflow: hidden;
+}
+.boot-info-header, .boot-info-tabs, .boot-info-facts {
+  display: flex; align-items: center; gap: 8px; padding: 10px 14px;
+}
+.boot-info-header { justify-content: space-between; border-bottom: 1px solid #7b2cbf; }
+.boot-info-header h2 { margin: 0; font-size: 20px; }
+.boot-info-facts { flex-wrap: wrap; color: #c4a6dc; font-size: 13px; }
+.boot-info-facts span { padding: 4px 7px; background: #241033; }
+.boot-info-panel button {
+  background: #54217a; color: #f0dcff; border: 1px solid #9d4edd;
+  min-height: 30px; padding: 4px 9px; font: inherit;
+}
+.boot-info-panel button:hover, .boot-info-panel button[aria-pressed="true"] { background: #7b2cbf; }
+.boot-info-panel button:focus-visible, .boot-info-search:focus-visible { outline: 2px solid #c77dff; }
+.boot-info-content { overflow: auto; min-height: 0; padding: 0 14px 14px; }
+.boot-info-content p { color: #c4a6dc; margin: 8px 0; }
+.boot-info-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 40px;
+  border-bottom: 1px solid #633287; padding: 5px 0;
+}
+.boot-info-row span { flex: 1; }
+.boot-info-row small { color: #c4a6dc; }
+.boot-info-row kbd { padding: 4px 7px; background: #241033; border: 1px solid #7b2cbf; }
+.boot-info-search {
+  width: 100%; min-height: 32px; padding: 4px 8px; background: #241033;
+  color: #e0c3fc; border: 1px solid #7b2cbf;
+}
+@media (max-width: 560px) {
+  .boot-dm-bottom { flex-wrap: wrap; gap: 6px; left: 8px; right: 8px; bottom: 8px; }
+  .boot-dm-power { gap: 4px; }
+  .boot-dm-power button { height: 34px; }
+  .boot-dm-message { padding: 0 8px; font-size: 12px; }
+}

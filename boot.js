@@ -3,6 +3,7 @@
 (function () {
   "use strict";
   let phase = "idle", timer = 0, selected = 0, submenu = false, deadline = 0;
+  let afterLogin = null;
   const overlay = () => document.getElementById("overlay");
   function el(tag, cls, text) {
     const n = document.createElement(tag);
@@ -30,6 +31,11 @@
     const layer = overlay();
     layer.onclick = null;
     layer.replaceChildren(); layer.className = ""; layer.hidden = true;
+    if (afterLogin) {
+      const id = afterLogin;
+      afterLogin = null;
+      window.GnuDesktop?.open(id);
+    }
   }
   function grub() {
     const layer = show("grub", "boot-grub");
@@ -123,10 +129,12 @@
       row.append(el("span", "", label), input);
       return [row, input];
     }
-    const [userRow, user] = field("user", "text", "username");
-    const [passRow, pass] = field("pass", "password", "current-password");
+    afterLogin = null;
+    const [userRow, user] = field("Username", "text", "username");
+    const [passRow, pass] = field("Password", "password", "current-password");
     const sign = el("button", "boot-dm-sign", "sign in"); sign.type = "submit";
-    const status = el("div", "boot-dm-message", "Tab moves, Enter selects");
+    const status = el("div", "boot-dm-message", "Demo username: gnuchanos · Password: gnuchanos");
+    status.setAttribute("role", "status");
     form.append(userRow, passRow, sign);
     form.onsubmit = function (e) {
       e.preventDefault();
@@ -149,11 +157,103 @@
     session.setAttribute("aria-expanded", "false");
     sessionWrap.append(options, session);
     const power = el("div", "boot-dm-power");
-    power.append(btn("reboot", grub), btn("shut down", off));
+    const infoButton = btn("System Info", () => showInfo(), "boot-dm-info-button");
+    power.append(infoButton, btn("reboot", grub), btn("shut down", off));
     bottom.append(sessionWrap, power);
     layer.append(title, form, status, bottom);
+    let info = null;
+    function closeInfo() {
+      if (!info) return;
+      info.remove(); info = null;
+      infoButton.focus();
+    }
+    function showInfo() {
+      if (info) return;
+      options.hidden = true;
+      session.setAttribute("aria-expanded", "false");
+      info = el("div", "boot-info-backdrop");
+      const panel = el("section", "boot-info-panel");
+      panel.setAttribute("role", "dialog");
+      panel.setAttribute("aria-modal", "true");
+      panel.setAttribute("aria-label", "System Info");
+      const header = el("header", "boot-info-header");
+      const close = btn("Close", closeInfo);
+      header.append(el("h2", "", "System Info"), close);
+      const tabs = el("div", "boot-info-tabs");
+      const content = el("div", "boot-info-content");
+      const shortcuts = btn("Shortcuts", () => render("shortcuts"));
+      const programs = btn("Programs", () => render("programs"));
+      tabs.append(shortcuts, programs);
+      function queue(id, name) {
+        afterLogin = id;
+        status.textContent = name + " will open after sign in.";
+        status.classList.remove("error");
+        closeInfo();
+        user.focus();
+      }
+      function render(tab) {
+        content.replaceChildren();
+        shortcuts.setAttribute("aria-pressed", String(tab === "shortcuts"));
+        programs.setAttribute("aria-pressed", String(tab === "programs"));
+        if (tab === "shortcuts") {
+          content.append(el("p", "", "Desktop shortcuts are available after sign in."));
+          const keys = [
+            ["Alt + Enter", "Terminal", "term"],
+            ["Alt + Tab", "Switch windows"],
+            ["Alt + F4", "Close window"],
+            ["Alt + L", "Lock screen"],
+            ["Alt + S", "Screen saver"],
+            ["Super + 1–6 / Ctrl + Alt + 1–6", "Switch workspace"]
+          ];
+          keys.forEach(([key, description, id]) => {
+            const row = el("div", "boot-info-row");
+            row.append(el("kbd", "", key), el("span", "", description));
+            if (id) row.append(btn("Open after sign in", () => queue(id, description)));
+            content.append(row);
+          });
+        } else {
+          content.append(el("p", "", "Programs registered in this web demo."));
+          const search = el("input", "boot-info-search");
+          search.type = "search"; search.placeholder = "Search programs";
+          search.setAttribute("aria-label", "Search programs");
+          const list = el("div", "boot-info-list");
+          function draw() {
+            list.replaceChildren();
+            const query = search.value.trim().toLowerCase();
+            const catalog = window.GnuPrograms?.catalog || [];
+            catalog.slice().sort((a,b) => a.name.localeCompare(b.name))
+              .filter(a => (a.name + " " + a.category).toLowerCase().includes(query))
+              .forEach(a => {
+                const row = el("div", "boot-info-row");
+                row.append(el("span", "", a.name), el("small", "", a.category));
+                if (a.launchable) row.append(btn("Open after sign in", () => queue(a.id, a.name)));
+                list.append(row);
+              });
+            if (!list.childElementCount) list.append(el("p", "", "No matching programs."));
+          }
+          search.oninput = draw;
+          content.append(search, list); draw();
+        }
+      }
+      const facts = el("div", "boot-info-facts");
+      facts.append(el("span", "", "Session: GnuChanWM"),
+        el("span", "", "Browser platform: " + (navigator.platform || "Unknown")),
+        el("span", "", "Viewport: " + window.innerWidth + " × " + window.innerHeight),
+        el("span", "", "Registered programs: " + (window.GnuPrograms?.catalog.length || 0)));
+      panel.append(header, facts, tabs, content); info.append(panel); layer.append(info);
+      render("shortcuts"); close.focus();
+    }
     layer.bootKey = function (e) {
-      if (e.key === "Escape") options.hidden = true;
+      if (e.key === "Escape") {
+        if (info) closeInfo();
+        else { options.hidden = true; session.setAttribute("aria-expanded", "false"); }
+      }
+      if (info && e.key === "Tab") {
+        const focusable = [...info.querySelectorAll("button, input")];
+        const first = focusable[0], last = focusable[focusable.length-1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
     };
     user.focus();
   }
