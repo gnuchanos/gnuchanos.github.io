@@ -133,7 +133,12 @@
     const [userRow, user] = field("Username", "text", "username");
     const [passRow, pass] = field("Password", "password", "current-password");
     const sign = el("button", "boot-dm-sign", "sign in"); sign.type = "submit";
-    const status = el("div", "boot-dm-message", "Demo username: gnuchanos · Password: gnuchanos");
+    const status = el("div", "boot-dm-message", "Enter the demo credentials to sign in.");
+    const note = el("aside", "boot-dm-note");
+    note.setAttribute("aria-label", "Demo giriş bilgileri");
+    note.append(el("strong", "", "Demo giriş"),
+      el("span", "", "Kullanıcı adı: gnuchanos"),
+      el("span", "", "Şifre: gnuchanos"));
     status.setAttribute("role", "status");
     form.append(userRow, passRow, sign);
     form.onsubmit = function (e) {
@@ -160,7 +165,9 @@
     const infoButton = btn("System Info", () => showInfo(), "boot-dm-info-button");
     power.append(infoButton, btn("reboot", grub), btn("shut down", off));
     bottom.append(sessionWrap, power);
-    layer.append(title, form, status, bottom);
+    const center = el("div", "boot-dm-center");
+    center.append(title, form, status, note);
+    layer.append(center, bottom);
     let info = null;
     function closeInfo() {
       if (!info) return;

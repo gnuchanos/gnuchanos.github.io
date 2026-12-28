@@ -149,3 +149,37 @@
   .boot-dm-power button { height: 34px; }
   .boot-dm-message { padding: 0 8px; font-size: 12px; }
 }
+
+/* Keep the demo credentials visible beside the sign-in form. */
+#overlay.boot-dm .boot-dm-center {
+  position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%);
+  display: grid; grid-template-columns: minmax(0, 420px) 220px;
+  gap: 12px 24px; width: min(664px, calc(100% - 32px)); align-items: start;
+}
+#overlay.boot-dm .boot-dm-center .boot-dm-title {
+  position: static; grid-column: 1 / -1; margin: 0 0 8px;
+}
+#overlay.boot-dm .boot-dm-center .boot-dm-panel {
+  position: static; transform: none; width: 100%; height: auto; grid-column: 1;
+}
+#overlay.boot-dm .boot-dm-center .boot-dm-message {
+  position: static; grid-column: 1; padding: 0; font-size: 14px;
+}
+#overlay.boot-dm .boot-dm-note {
+  grid-column: 2; grid-row: 2 / 4; display: flex; flex-direction: column;
+  gap: 8px; padding: 16px; background: #fff0a8; color: #302306;
+  border: 1px solid #d4b64c; box-shadow: 2px 4px 0 rgba(0,0,0,.35);
+  font: 15px/1.4 Helvetica, Arial, sans-serif; overflow-wrap: anywhere;
+}
+#overlay.boot-dm .boot-dm-note strong { font-size: 18px; }
+@media (max-width: 650px) {
+  #overlay.boot-dm .boot-dm-center {
+    grid-template-columns: minmax(0, 1fr); gap: 8px; width: min(420px, calc(100% - 24px));
+  }
+  #overlay.boot-dm .boot-dm-note { grid-column: 1; grid-row: auto; padding: 8px 12px; gap: 3px; }
+}
+@media (max-height: 480px) {
+  #overlay.boot-dm { overflow-y: auto; }
+  #overlay.boot-dm .boot-dm-center { position: relative; left: auto; top: auto; transform: none; margin: 12px auto 72px; }
+  #overlay.boot-dm .boot-dm-bottom { position: relative; inset: auto; padding: 8px; }
+}

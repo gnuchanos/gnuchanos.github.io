@@ -442,3 +442,29 @@ input.ns-control[type=color] { padding: 3px; }
   background: transparent;
 }
 #dock-edge[hidden] { display: none !important; }
+
+/* System information remains visible on the desktop behind application windows. */
+#desktop-system-info {
+  position: absolute; z-index: 1; top: 46px; right: 12px;
+  width: min(330px, calc(100% - 24px)); max-height: calc(100% - 120px);
+  display: flex; flex-direction: column; background: var(--panel);
+  border: 1px solid var(--edge); color: var(--text);
+  box-shadow: 2px 3px 0 var(--back); font: 12px/1.35 monospace;
+}
+#desktop-system-info > header {
+  padding: 6px 10px; background: var(--field); color: var(--accent);
+  font-size: 16px; font-weight: bold; border-bottom: 1px solid var(--edge);
+}
+.desktop-info-facts { padding: 5px 10px; color: var(--muted); }
+.desktop-info-scroll { overflow-y: auto; min-height: 0; padding: 0 10px 8px; }
+.desktop-info-scroll h3 { margin: 8px 0 4px; color: var(--accent); font-size: 13px; }
+.desktop-info-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 6px; min-height: 23px; border-bottom: 1px solid var(--edge);
+}
+.desktop-info-row kbd { color: var(--muted); text-align: right; font: inherit; }
+.desktop-info-row .desktop-info-program {
+  text-align: left; border: 0; background: transparent; box-shadow: none;
+  padding: 2px 0; font: inherit; color: var(--text);
+}
+.desktop-info-row .desktop-info-program:hover { color: var(--accent); text-decoration: underline; }

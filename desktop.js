@@ -366,6 +366,44 @@
       target.addEventListener("pointercancel", end);
     });
   }
+  const appShortcuts = {
+    term: {key:"Enter", label:"Alt + Enter", altOnly:true},
+    files: {key:"f", label:"Ctrl + Alt + F"},
+    browser: {key:"b", label:"Ctrl + Alt + B"},
+    settings: {key:"s", label:"Ctrl + Alt + S"},
+    gcl: {key:"g", label:"Ctrl + Alt + G"}
+  };
+  function renderDesktopInfo() {
+    const panel = document.getElementById("desktop-system-info");
+    const header = el("header", "System Info");
+    const facts = el("div", "GnuChanWM · GnuChanOS", "desktop-info-facts");
+    const scroll = el("div", null, "desktop-info-scroll");
+    scroll.append(el("h3", "Keyboard shortcuts"));
+    Object.values(appShortcuts).forEach(shortcut => {
+      const id = Object.keys(appShortcuts).find(k => appShortcuts[k] === shortcut);
+      const row = el("div", null, "desktop-info-row");
+      row.append(el("span", app(id)?.name || id), el("kbd", shortcut.label));
+      scroll.append(row);
+    });
+    [["Alt + Tab", "Switch windows"], ["Alt + F4", "Close window"],
+     ["Alt + L", "Lock screen"], ["Alt + S", "Screen saver"],
+     ["Super + 1–6 / Ctrl + Alt + 1–6", "Switch workspace"]].forEach(([key, label]) => {
+      const row = el("div", null, "desktop-info-row");
+      row.append(el("span", label), el("kbd", key)); scroll.append(row);
+    });
+    scroll.append(el("h3", "Programs"));
+    P.catalog.slice().sort((a,b) => a.name.localeCompare(b.name)).forEach(a => {
+      const row = el("div", null, "desktop-info-row");
+      if (a.launchable) {
+        const link = button(a.name, () => open(a.id));
+        link.className = "desktop-info-program";
+        row.append(link);
+      } else row.append(el("span", a.name));
+      if (appShortcuts[a.id]) row.append(el("kbd", appShortcuts[a.id].label));
+      scroll.append(row);
+    });
+    panel.replaceChildren(header, facts, scroll);
+  }
   function open(id) {
     if (window.GnuBoot?.active) return;
     const a = app(id);
@@ -639,6 +677,12 @@
       }
       return;
     }
+    const shortcut = Object.entries(appShortcuts).find(([, s]) =>
+      e.altKey && !e.shiftKey && (s.altOnly ? !e.ctrlKey : e.ctrlKey) &&
+      e.key.toLowerCase() === s.key.toLowerCase());
+    if (shortcut) {
+      e.preventDefault(); open(shortcut[0]); return;
+    }
     if (e.key === "Escape") {
       hideMenu();
       switcher.hidden = true;
@@ -685,6 +729,7 @@
       };
     document.getElementById("clock").textContent = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
   }
+  renderDesktopInfo();
   window.GnuDesktop = {
     open: open,
     message: message,
