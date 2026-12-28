@@ -205,12 +205,17 @@
         if (tab === "shortcuts") {
           content.append(el("p", "", "Desktop shortcuts are available after sign in."));
           const keys = [
-            ["Alt + Enter", "Terminal", "term"],
-            ["Alt + Tab", "Switch windows"],
-            ["Alt + F4", "Close window"],
-            ["Alt + L", "Lock screen"],
+            ["Alt / Super + Enter", "Terminal", "term"],
+            ["Alt + R", "Application runner", "runner"],
+            ["Alt / Super + Tab", "Switch windows"],
+            ["Alt / Super + F4", "Close window"],
+            ["Alt / Super + L", "Lock screen"],
             ["Alt + S", "Screen saver"],
-            ["Super + 1–6 / Ctrl + Alt + 1–6", "Switch workspace"]
+            ["Alt + Shift + S", "Scale window content"],
+            ["Alt + P", "Screenshot tool", "screenshot"],
+            ["Alt + Shift + P", "Screenshot area"],
+            ["Super + 1–6 / Ctrl + Alt + 1–6", "Switch workspace"],
+            ["Super + Shift + 1–6", "Move window to workspace"]
           ];
           keys.forEach(([key, description, id]) => {
             const row = el("div", "boot-info-row");

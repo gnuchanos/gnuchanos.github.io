@@ -308,6 +308,7 @@
     refocus();
   }
   function close(w) {
+    w.scaling?.disconnect();
     P.dispose(w.client);
     w.el.remove();
     const i = windows.indexOf(w);
@@ -367,12 +368,36 @@
     });
   }
   const appShortcuts = {
-    term: {key:"Enter", label:"Alt + Enter", altOnly:true},
-    files: {key:"f", label:"Ctrl + Alt + F"},
-    browser: {key:"b", label:"Ctrl + Alt + B"},
-    settings: {key:"s", label:"Ctrl + Alt + S"},
-    gcl: {key:"g", label:"Ctrl + Alt + G"}
+    term: {label:"Alt / Super + Enter"},
+    runner: {label:"Alt + R"},
+    screenshot: {label:"Alt + P"}
   };
+  function toggleContentScaling(w) {
+    if (!w) return;
+    if (w.scaling) {
+      w.scaling.disconnect();
+      w.scaling = null;
+      if (w.scaleStyle == null) w.client.removeAttribute("style");
+      else w.client.setAttribute("style", w.scaleStyle);
+      return;
+    }
+    const client = w.client;
+    const width = client.clientWidth, height = client.clientHeight;
+    if (!width || !height) return;
+    w.scaleStyle = client.getAttribute("style");
+    Object.assign(client.style, {
+      position:"absolute", left:"0", top:w.el.querySelector(".titlebar").offsetHeight + "px",
+      width:width + "px", height:height + "px", transformOrigin:"top left"
+    });
+    function resizeContent() {
+      const titleHeight = w.el.querySelector(".titlebar").offsetHeight;
+      client.style.transform = "scale(" + (w.el.clientWidth / width) + "," +
+        (Math.max(1, w.el.clientHeight - titleHeight) / height) + ")";
+    }
+    resizeContent();
+    w.scaling = new ResizeObserver(resizeContent);
+    w.scaling.observe(w.el);
+  }
   function renderDesktopInfo() {
     const panel = document.getElementById("desktop-system-info");
     const header = el("header", "System Info");
@@ -385,9 +410,13 @@
       row.append(el("span", app(id)?.name || id), el("kbd", shortcut.label));
       scroll.append(row);
     });
-    [["Alt + Tab", "Switch windows"], ["Alt + F4", "Close window"],
-     ["Alt + L", "Lock screen"], ["Alt + S", "Screen saver"],
-     ["Super + 1–6 / Ctrl + Alt + 1–6", "Switch workspace"]].forEach(([key, label]) => {
+    [["Alt / Super + Tab", "Switch windows"], ["Alt / Super + F4", "Close window"],
+     ["Alt / Super + L", "Lock screen"], ["Alt + S", "Screen saver"],
+     ["Alt + Shift + S", "Scale window content"],
+     ["Super + 1–6 / Ctrl + Alt + 1–6", "Switch workspace"],
+     ["Super + Shift + 1–6", "Move window to workspace"],
+     ["Ctrl + Alt + R", "Refresh desktop settings"],
+     ["Alt + Shift + P", "Screenshot area"]].forEach(([key, label]) => {
       const row = el("div", null, "desktop-info-row");
       row.append(el("span", label), el("kbd", key)); scroll.append(row);
     });
@@ -670,58 +699,67 @@
     if (!menu.hidden && !menu.contains(e.target)) hideMenu();
   });
   document.addEventListener("keydown", function (e) {
-    if (!overlay.hidden) {
-      if (e.key === "Escape" && !overlay.querySelector(".session input")) {
-        overlay.hidden = true;
-        overlay.replaceChildren();
-      }
-      return;
+    if (!overlay.hidden || window.GnuBoot?.active || e.getModifierState("AltGraph")) return;
+    const key = e.key.toLowerCase();
+    const alt = e.altKey && !e.ctrlKey && !e.metaKey;
+    const superKey = e.metaKey && !e.altKey && !e.ctrlKey;
+    const primary = alt || superKey;
+    const digit = /^Digit[1-6]$/.test(e.code) ? Number(e.code.slice(-1)) :
+      /^[1-6]$/.test(e.key) ? Number(e.key) : 0;
+    function handled(action, repeat = false) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!e.repeat || repeat) action();
     }
-    const shortcut = Object.entries(appShortcuts).find(([, s]) =>
-      e.altKey && !e.shiftKey && (s.altOnly ? !e.ctrlKey : e.ctrlKey) &&
-      e.key.toLowerCase() === s.key.toLowerCase());
-    if (shortcut) {
-      e.preventDefault(); open(shortcut[0]); return;
-    }
-    if (e.key === "Escape") {
-      hideMenu();
-      switcher.hidden = true;
-      return;
-    }
-    if (e.altKey && e.key === "Enter") {
-      e.preventDefault();
-      open("term");
-    } else if (e.altKey && e.key === "F4") {
-      e.preventDefault();
-      if (focus) close(focus);
-    } else if (e.altKey && e.key === "Tab") {
-      e.preventDefault();
-      switchWindows();
-    } else if (e.altKey && e.key.toLowerCase() === "l") {
-      e.preventDefault();
-      session("lock");
-    } else if (e.altKey && e.key.toLowerCase() === "s") {
-      e.preventDefault();
-      session("saver");
-    } else if ((e.metaKey || e.ctrlKey && e.altKey) && /^[1-6]$/.test(e.key)) {
-      e.preventDefault();
-      const n = Number(e.key) - 1;
-      if (e.shiftKey && focus && n < count()) {
-        focus.ws = n;
-        focus.moved = true;
-        refocus();
-      } else switchWorkspace(n);
-    }
-  });
-  document.addEventListener("keyup", function (e) {
-    if (e.key === "Alt" && !switcher.hidden) {
-      const list = windows.filter(function (w) {
-        return w.ws === workspace;
+    if (primary && !e.shiftKey && key === "enter") {
+      handled(() => open("term"));
+    } else if (primary && !e.shiftKey && key === "f4") {
+      handled(() => { if (focus) close(focus); });
+    } else if (primary && !e.shiftKey && key === "tab") {
+      handled(switchWindows, true);
+    } else if (primary && !e.shiftKey && key === "l") {
+      handled(() => session("lock"));
+    } else if (alt && e.shiftKey && key === "s") {
+      handled(() => toggleContentScaling(focus));
+    } else if (alt && !e.shiftKey && key === "s") {
+      handled(() => session("saver"));
+    } else if (primary && !e.shiftKey && key === "r") {
+      handled(() => open("runner"));
+    } else if (e.ctrlKey && e.altKey && !e.metaKey && !e.shiftKey && key === "r") {
+      handled(() => {
+        theme(P.state.theme); wallpaper(); renderDesktopInfo();
+        message("Desktop settings refreshed.");
       });
+    } else if (alt && key === "p") {
+      handled(() => {
+        open("screenshot");
+        if (e.shiftKey) {
+          const win = windows.find(w => w.id === "screenshot" && w.ws === workspace);
+          const area = win && [...win.client.querySelectorAll("button")].find(b => b.textContent === "Area");
+          area?.click();
+        }
+      });
+    } else if (key === "printscreen") {
+      handled(() => open("screenshot"));
+    } else if (digit && ((superKey) || (e.ctrlKey && e.altKey && !e.metaKey))) {
+      handled(() => {
+        const index = digit - 1;
+        if (e.shiftKey && focus && index < count()) {
+          focus.ws = index; focus.moved = true; refocus();
+        } else if (!e.shiftKey) switchWorkspace(index);
+      });
+    } else if (key === "escape") {
+      hideMenu(); switcher.hidden = true;
+    }
+  }, true);
+  document.addEventListener("keyup", function (e) {
+    if ((e.key === "Alt" || e.key === "Meta") && !switcher.hidden) {
+      const list = windows.filter(w => w.ws === workspace);
       raise(list[switchIndex]);
       switcher.hidden = true;
     }
-  });
+  }, true);
+  window.addEventListener("blur", () => { switcher.hidden = true; });
   function clock() {
     const d = new Date(),
       pad = function (n) {
