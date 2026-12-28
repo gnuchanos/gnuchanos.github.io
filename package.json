@@ -9,6 +9,6 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "start": "node server.mjs",
-    "test": "node --check native-notification.js && node --check native-launcher.js && node --check native-editor.js && node --check native-workspace.js && node --check native-system.js && node --check native-media.js && node --check native-audio.js && node --check boot.js && node --check native-layouts.js && node --check desktop.js && node --check programs.js && node --check native-ui.js && node --check settings-data.js && node --check settings-theme-data.js && node --check app-colors.js && node scripts/check.mjs"
+    "test": "node --check native-notification.js && node --check native-launcher.js && node --check native-editor.js && node --check native-workspace.js && node --check native-system.js && node --check native-media.js && node --check native-audio.js && node --check boot.js && node --check native-layouts.js && node --check desktop.js && node --check programs.js && node --check native-ui.js && node --check settings-data.js && node --check settings-theme-data.js && node --check app-colors.js && node scripts/check.mjs && node scripts/check-iso.mjs"
   }
 }

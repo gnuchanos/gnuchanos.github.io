@@ -398,12 +398,74 @@
     w.scaling = new ResizeObserver(resizeContent);
     w.scaling.observe(w.el);
   }
+  let keyboardCaptured = false;
+  let keyboardCapturePending = false;
+  let keyboardStatus = "";
+  function releaseKeyboardCapture() {
+    navigator.keyboard?.unlock?.();
+    keyboardCaptured = false;
+  }
+  async function toggleKeyboardCapture() {
+    if (keyboardCapturePending) return;
+    if (keyboardCaptured) {
+      releaseKeyboardCapture();
+      if (document.fullscreenElement === root) await document.exitFullscreen().catch(() => {});
+      keyboardStatus = "Keyboard capture disabled.";
+      renderDesktopInfo();
+      return;
+    }
+    if (!window.isSecureContext || !navigator.keyboard?.lock || !root.requestFullscreen) {
+      keyboardStatus = "Keyboard Lock is unavailable in this browser.";
+      renderDesktopInfo();
+      return;
+    }
+    keyboardCapturePending = true;
+    keyboardStatus = "Requesting keyboard capture…";
+    renderDesktopInfo();
+    try {
+      if (document.fullscreenElement !== root) await root.requestFullscreen();
+      await navigator.keyboard.lock(["Enter", "Tab", "F4", "KeyL", "KeyS", "KeyR",
+        "KeyP", "AltLeft", "AltRight", "MetaLeft", "MetaRight",
+        "Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6"]);
+      if (document.fullscreenElement !== root) {
+        releaseKeyboardCapture();
+        keyboardStatus = "Fullscreen ended.";
+      } else {
+        keyboardCaptured = true;
+        keyboardStatus = "Keyboard capture enabled. Hold Esc to exit fullscreen.";
+      }
+    } catch (error) {
+      releaseKeyboardCapture();
+      keyboardStatus = "Keyboard capture denied or unavailable: " + error.message;
+      if (document.fullscreenElement === root) await document.exitFullscreen().catch(() => {});
+    } finally {
+      keyboardCapturePending = false;
+      renderDesktopInfo();
+    }
+  }
+  document.addEventListener("fullscreenchange", () => {
+    if (document.fullscreenElement !== root && keyboardCaptured) {
+      releaseKeyboardCapture();
+      keyboardStatus = "Keyboard capture disabled.";
+      renderDesktopInfo();
+    }
+  });
   function renderDesktopInfo() {
     const panel = document.getElementById("desktop-system-info");
     const header = el("header", "System Info");
     const facts = el("div", "GnuChanWM · GnuChanOS", "desktop-info-facts");
     const scroll = el("div", null, "desktop-info-scroll");
-    scroll.append(el("h3", "Keyboard shortcuts"));
+    const capture = button(keyboardCaptured ? "Release keyboard" : "Capture keyboard", toggleKeyboardCapture);
+    capture.className = "desktop-info-capture";
+    capture.disabled = keyboardCapturePending || (!keyboardCaptured &&
+      (!window.isSecureContext || !navigator.keyboard?.lock || !root.requestFullscreen));
+    const captureStatus = el("div", keyboardStatus || (capture.disabled ?
+      "Keyboard Lock is unavailable in this browser." : "Fullscreen permission required."), "desktop-info-facts");
+    captureStatus.setAttribute("role", "status");
+    scroll.append(capture, captureStatus);
+    const iso = button("GnuChanOS ISO Download", () => window.GnuISO.open());
+    iso.className = "desktop-info-capture";
+    scroll.append(iso, el("h3", "Keyboard shortcuts"));
     Object.values(appShortcuts).forEach(shortcut => {
       const id = Object.keys(appShortcuts).find(k => appShortcuts[k] === shortcut);
       const row = el("div", null, "desktop-info-row");
@@ -699,7 +761,7 @@
     if (!menu.hidden && !menu.contains(e.target)) hideMenu();
   });
   document.addEventListener("keydown", function (e) {
-    if (!overlay.hidden || window.GnuBoot?.active || e.getModifierState("AltGraph")) return;
+    if (window.GnuISO?.isOpen || !overlay.hidden || window.GnuBoot?.active || e.getModifierState("AltGraph")) return;
     const key = e.key.toLowerCase();
     const alt = e.altKey && !e.ctrlKey && !e.metaKey;
     const superKey = e.metaKey && !e.altKey && !e.ctrlKey;

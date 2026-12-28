@@ -163,7 +163,7 @@
     sessionWrap.append(options, session);
     const power = el("div", "boot-dm-power");
     const infoButton = btn("System Info", () => showInfo(), "boot-dm-info-button");
-    power.append(infoButton, btn("reboot", grub), btn("shut down", off));
+    power.append(btn("ISO Download", () => window.GnuISO.open()), infoButton, btn("reboot", grub), btn("shut down", off));
     bottom.append(sessionWrap, power);
     const center = el("div", "boot-dm-center");
     center.append(title, form, status, note);
@@ -325,6 +325,7 @@
     layer.onclick = function () { layer.onclick = null; desktop(); };
   }
   document.addEventListener("keydown", function (e) {
+    if (window.GnuISO?.isOpen) return;
     if (phase === "desktop" || phase === "idle") return;
     e.stopImmediatePropagation();
     overlay().bootKey?.(e);
